@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Blue Legends · V7.7.2</title>
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Blue Legend · V7.7.3</title>
 <style>
 *{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#101729;color:white;font:700 14px Arial,sans-serif;overflow:hidden}
@@ -126,12 +126,15 @@ nav button:hover{filter:brightness(1.15)}
 @media(min-aspect-ratio:6/5){#air{width:clamp(194px,25vw,264px);right:3%;left:auto;transform:none;padding:9px;bottom:4%}#viewer.open #zoom{left:36%;bottom:4%}.gauge strong{font-size:23px;margin:0 3px}}
 @media(max-height:360px) and (min-aspect-ratio:6/5){#air .brand{display:none}#air button{height:31px}}
 @media(max-height:700px) and (max-aspect-ratio:6/5){#viewer.open #zoom{display:none}#air{padding:8px}#air .brand{display:none}#air button{height:31px}}
+#wheel{position:relative}
+#wheel:before{content:"";position:absolute;inset:-22% -7% -6% -8%;border-radius:29%}
+@media(min-aspect-ratio:6/5){#wheel{margin-left:3vw;margin-bottom:3vh;width:min(32vh,23vw);height:min(32vh,23vw)}#wheel:before{inset:-24%}#hint{bottom:51%;z-index:3}}
 </style>
 <div id="app"><noscript>Abre el archivo en un navegador con JavaScript activado para jugar.</noscript>
 <div id="car"></div><div id="screen"></div>
 <header><button id="pause" aria-label="Pausa"><svg viewBox="0 0 24 24"><path d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg></button><div id="bar"><div id="fill"></div></div><b id="time">00:00.00</b><button id="sound" aria-label="Sonido"><svg viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2z"/><path id="waves" stroke="white" fill="none" stroke-width="2" d="M15 8q4 4 0 8M18 5q7 7 0 14"/></svg></button></header>
 <div id="title" hidden></div>
-<div id="hint"><button id="launch">SALIR A PISTA &nbsp; ›</button><span>Desliza el volante para girar</span></div>
+<div id="hint"><button id="launch">SALIR A PISTA &nbsp; ›</button><span>Desliza a los lados · Suelta para centrar</span></div>
 <div id="bottom">
 <button id="wheel" aria-label="Volante, arrastra a izquierda o derecha"><svg viewBox="0 0 200 200">
 <defs>
@@ -161,10 +164,10 @@ nav button:hover{filter:brightness(1.15)}
 <div class="pair">
 <button id="brake" aria-label="Freno"><svg viewBox="0 0 32 32"><rect x="1" y="7" width="30" height="19" rx="4"/><path stroke="#293341" stroke-width="3" stroke-dasharray="3 3" d="M6 14h22M6 20h22"/></svg></button><button id="gas" aria-label="Acelerador"><svg viewBox="0 0 32 48"><path d="M9 2h17q5 0 4 6l-5 34q-1 4-5 4H5q-5 0-4-6L5 7q1-5 4-5"/><path stroke="#15363a" stroke-width="3" d="M12 9L8 39M18 9l-4 30M24 9l-4 30"/></svg></button></div></div>
 <div id="modal" hidden><div class="sub">500 M</div><div class="big" id="heading"></div><div id="result"></div><button id="go">Continuar</button><button id="reset">Reiniciar</button><button id="menu75">Menú principal</button></div><section id="home">
-<div class="logo"><div class="over">SEAT IBIZA <i>FR</i></div><div class="blue">BLUE</div><div class="legends">LEGENDS</div></div>
+<div class="logo"><div class="over">SEAT IBIZA <i>FR</i></div><div class="blue">BLUE</div><div class="legends">LEGEND</div></div>
 <nav><button id="race"><svg viewBox="0 0 32 32"><path d="M5 29V4H7V29ZM9 4H29V20H9Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 4h6v5H9zm12 0h7v5h-7zm-6 5h6v6h-6zm-6 6h6v5H9zm12 0h7v5h-7z"/></svg><span>CARRERA<small>Contrarreloj · 500 m</small></span><b>›</b></button>
 <button id="garage"><svg viewBox="0 0 32 32" style="fill:none;stroke:currentColor;stroke-width:2"><path d="M22 24C39 20 30 10 16 10S-7 20 12 24M8 19l5 5-6 3"/><circle cx="23" cy="6" r="3"/></svg><span>GARAJE 360°<small>Gira y acerca el coche</small></span><b>›</b></button></nav>
-<div class="foot">V7.7.2 <em></em> <span id="record"></span></div></section>
+<div class="foot">V7.7.3 <em></em> <span id="record"></span></div></section>
 <section id="viewer" hidden><div id="surface"></div><button id="airToggle" aria-expanded="true" aria-controls="air">↕ &nbsp; SUSPENSIÓN</button>
 <aside id="air">
 <div class="brand"><i>AIR <span>CONTROL</span></i><output id="airState">LOW</output></div>
@@ -1055,11 +1058,14 @@ const wheel=$('wheel');
 function centerWheel(){finger=null;wheelAxis=0;if(state!=='run'){angle=0;wheel.firstElementChild.style.transform='rotate(0deg)'}}
 // Keep full wheel travel. Increase sensitivity around the centre without clipping the ends.
 function steeringResponse(axis){return axis*2/(1+Math.abs(axis))}
-function dragWheel(clientX){let q=clamp((clientX-origin)/turnWidth,-1,1);wheelAxis=q*(.55+.45*Math.abs(q));if(state==='ready')wheel.firstElementChild.style.transform='rotate('+(wheelAxis*105)+'deg)'}
+function dragWheel(clientX){let dx=clientX-origin;
+ if(Math.abs(dx)>turnWidth)origin=clientX-Math.sign(dx)*turnWidth;
+ let q=Math.sign(dx)*clamp((Math.abs(dx)-2.5)/(turnWidth-2.5),0,1);
+ wheelAxis=q*(.36+.64*Math.abs(q));if(state==='ready')wheel.firstElementChild.style.transform='rotate('+(wheelAxis*105)+'deg)'}
 wheel.onpointerdown=e=>{
  if(finger!==null||state==='paused'||state==='finished')return;
  e.preventDefault();finger=e.pointerId;const box=wheel.getBoundingClientRect();
- turnWidth=box.width*.46;origin=box.left+box.width*.5;
+ turnWidth=clamp(box.width*.34,34,52);origin=e.clientX;
  wheel.setPointerCapture(finger);dragWheel(e.clientX)
 };
 wheel.onpointermove=e=>{if(finger===e.pointerId)dragWheel(e.clientX)};
@@ -1149,15 +1155,15 @@ function transmission(dt,th){
 function step(dt){
  const th=+down('gas'),br=+down('brake'),input=clamp(wheelAxis+down('right')-down('left'),-1,1);
  const ease=(a,b,k)=>a+(b-a)*(1-Math.exp(-dt*k));
- steer=ease(steer,steeringResponse(input),input===0?13:10);hit=Math.max(0,hit-dt);angle=ease(angle,input*105,20);
+ steer=ease(steer,steeringResponse(input),input===0||input*steer<0?24:14);hit=Math.max(0,hit-dt);angle=ease(angle,input*105,20);
  transmission(dt,th);const accel=th*(shift77?.13:1)*[0,8.35,7.2,6.1,5.25,4.35,3.8][gear77]*(1-.11*Math.pow((rpm77-4100)/3000,2))-1.12-.00265*v*v-br*16-Math.abs(steer)*v*.048;
  v=clamp(v+dt*accel,0,44);
  const tangent=Math.atan(slope(s)),curv=(slope(s+1)-slope(s-1))*.5*Math.pow(cos(tangent),3);
  const steerAngle=steer*(.21/(1+.0033*v*v));
  const target=v*Math.tan(steerAngle)/2.56;
- turnRate=ease(turnRate,target,10);
+ turnRate=ease(turnRate,target,input===0||target*turnRate<0?21:13);
  slip=Math.sign(slip)===Math.sign(yaw)?clamp(slip,-Math.abs(yaw)*.65,Math.abs(yaw)*.65):0;const forward=v*cos(yaw-slip),along=forward*Math.cos(tangent);
- const yawDot=turnRate-curv*forward*1.04-yaw*1.75;
+ const yawDot=turnRate-curv*forward*1.04-yaw*(input===0?3.15:1.75);
  yaw=clamp(yaw+dt*yawDot,-.62,.62);
  slip=ease(slip,turnRate*.024*Math.min(1,v/10),11);
  roll=ease(roll,clamp(turnRate*v*.00185,-.036,.036),7);
