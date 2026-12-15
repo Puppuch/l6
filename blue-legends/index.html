@@ -149,15 +149,12 @@ html,body{height:100%;overscroll-behavior:none;-webkit-text-size-adjust:100%;tex
 @media(max-height:460px){#modal{gap:6px}#modal button{padding:9px 22px}#modal .big{font-size:23px}}
 #curve83{position:absolute;top:calc(env(safe-area-inset-top) + clamp(63px,16vmin,92px));left:50%;transform:translateX(-50%) skewX(-7deg);color:#ffc457;background:#061126ed;display:flex;align-items:center;gap:8px;padding:5px 12px;border-radius:5px;pointer-events:none;border-bottom:3px solid currentColor;font-size:clamp(17px,5vmin,28px);font-weight:1000;font-style:italic;line-height:1;font-variant-numeric:tabular-nums}
 #curve83 svg{height:1.26em;width:1.26em;fill:currentColor}
-#curve83 small{font:800 9px Arial;letter-spacing:.06em;color:#eef6ff}
-#curve83.hot{color:#fff;background:#bf1733eb;border-color:#ff6574;box-shadow:0 2px 20px #ff153347}
-#curve83.ok{color:#63f7d8}
 #curve83[hidden],.lobby #curve83,#curve83.covered{display:none}
 </style>
 <div id="app"><noscript>Abre el archivo en un navegador con JavaScript activado para jugar.</noscript>
 <div id="car"></div><div id="screen"></div>
 <header><button id="pause" aria-label="Pausa"><svg viewBox="0 0 24 24"><path d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg></button><button id="view12" aria-label="Cambiar cámara"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2 6h5l2-3h6l2 3h5v15H2zM7 13a5 5 0 1 0 10 0 5 5 0 1 0-10 0M9 13a3 3 0 1 1 6 0 3 3 0 1 1-6 0"/></svg><span>SPORT</span></button><div id="bar"><div id="fill"></div></div><b id="time">00:00.00</b><button id="sound" aria-label="Sonido"><svg viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2z"/><path id="waves" stroke="white" fill="none" stroke-width="2" d="M15 8q4 4 0 8M18 5q7 7 0 14"/></svg></button></header>
-<div id="curve83" hidden><svg viewBox="0 0 32 32"><path d="M4 29V16Q4 7 13 7H17V1L30 10L17 20V14H14Q11 14 11 17V29Z"/></svg><b></b><small>KM/H</small></div><div id="start82" hidden></div><div id="split82" hidden></div><div id="title" hidden></div>
+<div id="curve83" hidden><svg viewBox="0 0 32 32"><path d="M4 29V16Q4 7 13 7H17V1L30 10L17 20V14H14Q11 14 11 17V29Z"/></svg></div><div id="start82" hidden></div><div id="split82" hidden></div><div id="title" hidden></div>
 <div id="hint"><button id="launch">SALIR A PISTA &nbsp; ›</button><span>Desliza a los lados · Suelta para centrar</span></div>
 <div id="bottom">
 <button id="wheel" aria-label="Volante, arrastra a izquierda o derecha"><svg viewBox="0 0 200 200">
@@ -801,7 +798,7 @@ if(scene)bots.forEach((bot,i)=>{
  }
  let aim=bot.line*3.1+clamp(bend*(i?3.5:2.2),-.55,.55);
  const forecast=x+clamp(v*sin(yaw)*.45,-1.15,1.15);
- if(dz<24+Math.max(0,along-u)*1.55&&dz>-10&&Math.abs(forecast-aim)<2.5){
+ if(dz<0&&dz>-10&&Math.abs(forecast-aim)<2.5){
  let best=Infinity,choice=bot.line;
  for(let c of [-1,0,1]){
  const pos=c*3.14;
@@ -814,7 +811,7 @@ if(scene)bots.forEach((bot,i)=>{
  }
  for(const car of racers){
  const gap=car.z-z,dx=car.lane-bot.lane,closing=u-car.u;
- if(Math.abs(gap)<8&&Math.abs(dx)<2.7){
+ if((car===otherBot||gap>0)&&Math.abs(gap)<8&&Math.abs(dx)<2.7){
  if(dx>0)aim=Math.min(aim,car.lane-2.24);else aim=Math.max(aim,car.lane+2.24)
  }
  if(gap>0&&Math.abs(dx)<2.18&&gap<7+Math.max(0,closing)*1.28)target=Math.min(target,Math.max(0,car.u+(gap-6)*.66))
@@ -862,16 +859,34 @@ function impact14(force){
 function resolve14(dt,oldS,oldX){
  if(scene)for(const bot of bots){
  const dz=bot.z-s,dx=bot.lane-x;
- if(Math.abs(dz)>=4.58||Math.abs(dx)>=2.06)continue;
- const dir=dx>0?1:-1;
- if(Math.abs(dz)>4.17&&Math.abs(dx)<1.9||Math.abs(x+dir*2.06)>4.27){
- const ahead=dz>=0;
- bot.z=s+(ahead?4.59:-4.59);
- if(ahead)bot.u=Math.max(bot.u,v*cos(yaw));else{bot.u=Math.min(bot.u,v*cos(yaw));bot.b=1}
+ const depth=4.32-Math.abs(dz),width=1.88-Math.abs(dx);
+ if(depth<=0||width<=0)continue;
+ const ahead=dz>=0,dir=dx>=0?1:-1;
+ const closing=(v*cos(yaw)-bot.u)*(ahead?1:-1);
+ const lateral=dir*(v*sin(yaw)-bot.slide);
+ const rear=depth<width||Math.abs(x+dir*1.88)>4.4&&Math.abs(dz)>3.8;
+ if(rear){
+   bot.z=s+(ahead?4.321:-4.321);
+   if(closing>0){
+     const impulse=closing*(bot.contact>0?.5:.58);
+     if(ahead){v=Math.max(0,v-impulse);bot.u+=impulse}
+     else{bot.u=Math.max(0,v*cos(yaw)-.12*closing);bot.b=1}
+     if(!bot.contact)impact14(impulse)
+   }
  }else{
- bot.lane=x+dir*2.06;bot.slide=dir*Math.max(.2,dir*bot.slide)
+   const pushed=clamp(bot.lane+dir*width*.55,-4.36,4.36);
+   x=pushed-dir*1.88;bot.lane=pushed;
+   if(lateral>0){
+     const impulse=lateral*.56;
+     bot.slide+=dir*impulse;
+     yaw=Math.atan2(v*sin(yaw)-dir*impulse,Math.max(1,v*cos(yaw)));
+     if(!bot.contact){
+       const loss=Math.min(v*.18,.42*lateral+.055*Math.abs(closing));
+       v-=loss;bot.u=Math.max(0,bot.u-loss);impact14(impulse)
+     }
+   }
  }
- bot.contact=.12
+ bot.contact=.18
  }
  // Project the front and rear corners against the actual curved barrier.
  const dir=x<0?-1:1,heading=Math.atan(slope(s))+yaw;
@@ -1743,15 +1758,13 @@ function step(dt){advance11(dt);
  braking82=ease(braking82,br*clamp(v/18,0,1),5);
  pass82=ease(pass82,Math.abs(side14),5);
  const tangent=Math.atan(slope(s)),heading=tangent+yaw;
- const target=v*Math.tan(steer*.205/(1+.00245*v*v))/2.56;
+ // Full lock always gives the same turning radius. Keep fine control near centre.
+ const fine=.078/(1+.00245*v*v);
+ const target=v*steer*(fine+(.044-Math.min(.044,fine))*steer*steer);
  turnRate=ease(turnRate,target,input===0||target*turnRate<0?38:23);
- // Integrate the position along the same heading used to render the car.
  const roadRate=(Math.atan(slope(s+1))-Math.atan(slope(s-1)))*.5*v*cos(heading);
- const damping=(steer*yaw<0?5.8:input===0?3.45:2.55)*Math.min(1,v/4)*(1-.39*clamp((v-31)/16,0,1));
- // Lateral grip caps the actual change of heading, including the centering assist.
- const demanded=turnRate+.08*roadRate-yaw*damping;
- const maxRate=(13.8-2.2*br)/Math.max(7,v);
- const rotation=clamp(demanded,-maxRate,maxRate);
+ const damping=(steer*yaw<0?5.8:input===0?3.45:2.55)*Math.min(1,v/4);
+ const rotation=turnRate+.08*roadRate-yaw*damping;
  const mid=heading+.5*dt*rotation;
  roll=ease(roll,clamp(rotation*v*.00185,-.036,.036),7);
  pitch=ease(pitch,clamp(accel*.0018,-.028,.018)*(v>1?1:0),6);
@@ -1789,17 +1802,13 @@ function peripheral12(){
  }catch(e){blur12=false;console.warn(e)}finally{renderer.autoClear=true}
 }
 const curve83=$('curve83');
-const zones83=turns83.map(([a,b,km])=>({a,b,m:distance(a),sign:Math.sign(road(a+17)-road(a)),limit:5*Math.round(km*1.14/5)}));
+const zones83=turns83.map(([a,b,km])=>({a,b,m:distance(a),sign:Math.sign(road(a+17)-road(a))}));
 function advice83(){
  const m=distance(s),zone=zones83.find(c=>s<c.a+12&&m>=c.m-158);
  if(zone&&zone.m-m<130&&state==='run'){$('split82').hidden=true;until82=0}curve83.hidden=!zone||state!=='run'||!$('split82').hidden;
  if(curve83.hidden)return;
- const target=zone.limit/3.6;
- const braking=Math.max(0,(v*v-target*target)/19)+v*.42;
- const ok=v<target+.75;
- curve83.classList.toggle('ok',ok);curve83.classList.toggle('hot',!ok&&zone.m-m<=braking);
  curve83.firstElementChild.style.transform=zone.sign<0?'scaleX(-1)':'';
- curve83.children[1].textContent=zone.limit
+ 
 }
 function draw(){advice83();$('gear').textContent=gear77?'D'+gear77:'N';$('dash').classList.toggle('shifted',shift77>0);if(state!=='ready'||finger===null)wheel.firstElementChild.style.transform='rotate('+angle+'deg)';
  let a=Math.atan(slope(s))+yaw,cx=road(s)+x,wide=cam.aspect>1,m=mode12;
