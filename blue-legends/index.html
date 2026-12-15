@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Blue Legend · V7.7.7</title>
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Blue Legend · V7.7.8</title>
 <style>
 *{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#101729;color:white;font:700 14px Arial,sans-serif;overflow:hidden}
@@ -167,7 +167,7 @@ nav button:hover{filter:brightness(1.15)}
 <div class="logo"><div class="over">SEAT IBIZA <i>FR</i></div><div class="blue">BLUE</div><div class="legends">LEGEND</div></div>
 <nav><button id="race"><svg viewBox="0 0 32 32"><path d="M5 29V4H7V29ZM9 4H29V20H9Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 4h6v5H9zm12 0h7v5h-7zm-6 5h6v6h-6zm-6 6h6v5H9zm12 0h7v5h-7z"/></svg><span>CARRERA<small>Contrarreloj · 500 m</small></span><b>›</b></button>
 <button id="garage"><svg viewBox="0 0 32 32" style="fill:none;stroke:currentColor;stroke-width:2"><path d="M22 24C39 20 30 10 16 10S-7 20 12 24M8 19l5 5-6 3"/><circle cx="23" cy="6" r="3"/></svg><span>GARAJE 360°<small>Gira y acerca el coche</small></span><b>›</b></button></nav>
-<div class="foot">V7.7.7 <em></em> <span id="record"></span></div></section>
+<div class="foot">V7.7.8 <em></em> <span id="record"></span></div></section>
 <section id="viewer" hidden><div id="surface"></div><button id="airToggle" aria-expanded="true" aria-controls="air">↕ &nbsp; SUSPENSIÓN</button>
 <aside id="air">
 <div class="brand"><i>AIR <span>CONTROL</span></i><output id="airState">LOW</output></div>
@@ -399,7 +399,7 @@ function makeCar(){
  let shelf=new T.Mesh(new T.BoxGeometry(1.05,.025,.31),paints.Plastic2);shelf.position.set(0,.984,1.59);shell.add(shelf);
  // Closed spoiler sections follow the roof crown and roll down into the hatch.
  const black777=new T.MeshStandardMaterial({color:0x080c14,metalness:.39,roughness:.29,side:T.DoubleSide});
- function loft777(section,material,half){
+ function loft777(section,material,half,upper){
  let pts=[],ids=[],N=96,M;
  for(let i=0;i<=N;i++){
  let u=i*2/N-1,x=u*half,profile=section(x,Math.abs(u));M=profile.length;
@@ -409,13 +409,22 @@ function makeCar(){
  }}
  for(let j=1;j<M-1;j++){let k=N*M;ids.push(0,j+1,j,k,k+j,k+j+1)}
  let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pts,3));g.setIndex(ids);g.computeVertexNormals();
+ if(upper){
+ const top=[],bottom=[];
+ for(let i=0;i<ids.length;i+=3){
+ const target=i<N*M*6 && Math.floor(i/6)%M<5 ? top : bottom;
+ target.push(ids[i],ids[i+1],ids[i+2])
+ }
+ const cap=g.clone();cap.setIndex(top);g.setIndex(bottom);
+ shell.add(new T.Mesh(cap,upper))
+ }
  let m=new T.Mesh(g,material);shell.add(m)
  }
  const crown=u=>.037*u*u+.035*Math.pow(u,10);
  loft777((x,u)=>{
  let y=1.402-crown(u),z=1.727-.056*u*u-.084*Math.pow(u,10);
  return [[y-.021,1.52],[y-.001,1.568],[y+.008,z-.028],[y+.007,z-.006],[y+.004,z],[y-.003,z+.001],[y-.009,z-.004],[y-.017,z-.024],[y-.042,1.642-.07*u**8],[y-.049,1.623-.066*u**8],[y-.05,1.574-.045*u**8],[y-.047,1.535]]
- },black777,.569);
+ },black777,.569,paints['Car Paint']);
  const red777=new T.MeshStandardMaterial({color:0x71000a,emissive:0xd70609,emissiveIntensity:.13,roughness:.28,side:T.DoubleSide});
  function stop777(w,h,z,m){
  loft777((x,u)=>{let y=1.374-.12*x*x,r=h*(1-.83*u**12),a=z-.11*x*x;
