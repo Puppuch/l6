@@ -1566,6 +1566,12 @@ function loop(now){let delta=(now-last)/1000;last=now;
  }else if(dirty){draw();dirty=false}
  requestAnimationFrame(loop)}
 
+function immersive13(){
+ if(!navigator.maxTouchPoints||document.fullscreenElement||!document.fullscreenEnabled)return;
+ try{document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{})}catch{}
+}
+for(const id of ['race','garage'])$(id).addEventListener('click',immersive13,true);
+document.addEventListener('fullscreenchange',()=>{raceWidth=0;resize();dirty=true});
 home();document.getElementById('boot').remove();requestAnimationFrame(loop)
 })()
 </script></html>
