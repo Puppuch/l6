@@ -134,12 +134,10 @@ nav button:hover{filter:brightness(1.15)}
 @media(max-width:500px){header{gap:calc(2 * var(--racevmin,1vmin))}}
 html,body{height:100%;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #app{transform-origin:0 0}
-#wake14{position:absolute;top:14px;left:50%;transform:translateX(-50%) skewX(-9deg);padding:4px 10px 4px 12px;border-radius:4px;color:#75ffef;background:#041329db;border-bottom:2px solid currentColor;font:italic 900 10px Arial;letter-spacing:1.6px;opacity:0;transition:opacity .13s;pointer-events:none}
-#bar.drafting #wake14{opacity:1}
 </style>
 <div id="app"><noscript>Abre el archivo en un navegador con JavaScript activado para jugar.</noscript>
 <div id="car"></div><div id="screen"></div>
-<header><button id="pause" aria-label="Pausa"><svg viewBox="0 0 24 24"><path d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg></button><button id="view12" aria-label="Cambiar cámara"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2 6h5l2-3h6l2 3h5v15H2zM7 13a5 5 0 1 0 10 0 5 5 0 1 0-10 0M9 13a3 3 0 1 1 6 0 3 3 0 1 1-6 0"/></svg><span>SPORT</span></button><div id="bar"><div id="fill"></div><span id="wake14">REBUFO</span></div><b id="time">00:00.00</b><button id="sound" aria-label="Sonido"><svg viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2z"/><path id="waves" stroke="white" fill="none" stroke-width="2" d="M15 8q4 4 0 8M18 5q7 7 0 14"/></svg></button></header>
+<header><button id="pause" aria-label="Pausa"><svg viewBox="0 0 24 24"><path d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg></button><button id="view12" aria-label="Cambiar cámara"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2 6h5l2-3h6l2 3h5v15H2zM7 13a5 5 0 1 0 10 0 5 5 0 1 0-10 0M9 13a3 3 0 1 1 6 0 3 3 0 1 1-6 0"/></svg><span>SPORT</span></button><div id="bar"><div id="fill"></div></div><b id="time">00:00.00</b><button id="sound" aria-label="Sonido"><svg viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2z"/><path id="waves" stroke="white" fill="none" stroke-width="2" d="M15 8q4 4 0 8M18 5q7 7 0 14"/></svg></button></header>
 <div id="title" hidden></div>
 <div id="hint"><button id="launch">SALIR A PISTA &nbsp; ›</button><span>Desliza a los lados · Suelta para centrar</span></div>
 <div id="bottom">
@@ -700,37 +698,91 @@ try{chase=+(localStorage.blueLegendView==='chase')}catch{}
 const switch12=document.getElementById('view12');
 function label12(){switch12.lastElementChild.textContent=chase?'CHASE':'SPORT';switch12.hidden=!scene;switch12.style.display=scene?'':'none'}
 switch12.onclick=()=>{chase=1-chase;try{localStorage.blueLegendView=chase?'chase':'sport'}catch{}label12();if(state!=='run')mode12=chase;dirty=true};
-let draft14=0,wall14=0,side14=0;
-function grid11(){draft14=wall14=side14=rush=pull12=bend12=near12=0;mode12=chase;bots=[23,113].map((z,i)=>({z,u:10+i*2,b:0,lane:i?-3.12:3.12,slide:0,contact:0}))}
-grid11();
+let scrape14,drag14=0,wall14=0,side14=0;
+let previousGrid=-1;
+try{previousGrid=Number(sessionStorage.getItem('lastGrid14')??-1)}catch{}
+function grid11(){
+ drag14=wall14=side14=rush=pull12=bend12=near12=0;mode12=chase;
+ const layouts=[[-1,1],[1,-1],[0,1],[0,-1],[-1,0],[1,0]];
+ let pick=Math.floor(Math.random()*12);
+ if(pick===previousGrid)pick=(pick+1+Math.floor(Math.random()*11))%12;
+ previousGrid=pick;try{sessionStorage.setItem('lastGrid14',pick)}catch{}
+ const lanes=layouts[pick%6],first=11+Math.random()*8,second=first+8+Math.random()*19;
+ bots=[0,1].map(i=>{
+ const slot=pick<6?i:1-i,line=lanes[slot],attack=Math.random();
+ return {z:slot?second:first,u:1.5+Math.random()*3.5,b:0,lane:line*3.1,slide:0,contact:0,acc:0,gear:1,shift:0,line,wait:1.3+Math.random()*2,tilt:0,spin:0,
+ pace:Math.random()*2-1,launch:.88+Math.random()*.22,attack,burst:65+Math.random()*290}
+ })
+}
 function secondZ(){return bots[1].z}
 function advance11(dt){
 rush+=(clamp((v-2)/30,0,1)-rush)*(1-Math.exp(-dt*3));
-bots.forEach((bot,i)=>{
-let z=bot.z,curve=Math.abs(slope(z+24)-slope(z+6)),dir=i?-1:1;
-const dz=z-s,dx=bot.lane-x,near=clamp(1-Math.abs(dz)/16,0,1);
-let target=19.8-i*1.6+1.6*sin(t*.71+i*3)-clamp((curve-.05)*18,0,5);
-if(dz<0&&dz>-38)target+=Math.min(5,Math.max(0,v-target+1));
-if(dz<0&&Math.abs(dx)<2.05&&-dz<6+Math.max(0,bot.u-v)*.95)target=Math.min(target,Math.max(0,v+(-dz-6)*.8));
-let away=near*clamp((3.4-Math.abs(dx))*.85,0,1)*Math.sign(dx);
-let aim=dir*(3.08+.15*sin(t*.83+i))+.58*away;
-bot.slide+=clamp((aim-bot.lane)*4-bot.slide*3,-3,3)*dt;
-bot.lane=clamp(bot.lane+bot.slide*dt*clamp(bot.u/5,0,1),-4.29,4.29);
-bot.b+=((target<bot.u-.36?1:0)-bot.b)*(1-Math.exp(-dt*12));
-bot.u+=clamp(target-bot.u,-8,3.8)*dt;bot.z+=bot.u*dt;
-bot.contact=Math.max(0,bot.contact-dt)
-})
-wall14=Math.max(0,wall14-dt)
+if(scene)bots.forEach((bot,i)=>{
+ const z=bot.z,u=bot.u,otherBot=bots[1-i],dz=z-s;
+ const ahead=(d)=>Math.atan(slope(z+d));
+ const bend=ahead(24)-ahead(4),later=ahead(47)-ahead(24);
+ const curve=Math.max(Math.abs(bend),Math.abs(later)*(i?.52:.83));
+ let target=bot.pace+(i?25.4:28.2)-clamp((curve-.035)*(i?24:35),0,i?6.4:10.8);
+ const push=clamp(1-Math.abs(z-bot.burst)/54,0,1);target+=push*(1+bot.attack*2.7);const racers=[{z:s,lane:x,u:v*cos(yaw),slide:v*sin(yaw)},otherBot];
+ bot.wait-=dt;
+ // Pick a line that is clear for the duration of a lane change.
+ if(bot.wait<=0&&Math.abs(bot.lane-3.1*bot.line)<.65){
+ let best=bot.line,score=-Infinity;
+ for(let line of [-1,0,1]){
+ if(Math.abs(line-bot.line)>1)continue;
+ const tx=line*3.1;
+ let value=(line===bot.line?.81-.62*bot.attack:0)-Math.abs(line-clamp(bend*6,-1,1))*(i?1.55:1);
+ for(const car of racers){
+ const gap=car.z-z,rel=car.u-u;
+ if(gap>0&&gap<36&&Math.abs(tx-car.lane)<2.15)value-=clamp(1.3-rel*.6,0,7);
+ if(line!==bot.line)for(let q of [0,.45,.9,1.35,1.8]){
+ const proj=car.lane+clamp(car.slide*q,-1.25,1.25);
+ const test=bot.lane+(tx-bot.lane)*q/1.8;
+ if(Math.abs(gap+q*rel)<8&&Math.abs(test-proj)<2.65)value-=100
+ }
+ }
+ if(value>score){best=line;score=value}
+ }
+ bot.wait=best===bot.line?.24:(i?2.45:2.85)-bot.attack;bot.line=best
+ }
+ let aim=bot.line*3.1+clamp(bend*(i?3.5:2.2),-.55,.55);
+ for(const car of racers){
+ const gap=car.z-z,dx=car.lane-bot.lane,closing=u-car.u;
+ if(Math.abs(gap)<8&&Math.abs(dx)<2.7){
+ if(dx>0)aim=Math.min(aim,car.lane-2.24);else aim=Math.max(aim,car.lane+2.24)
+ }
+ if(gap>0&&Math.abs(dx)<2.18&&gap<7+Math.max(0,closing)*1.28)target=Math.min(target,Math.max(0,car.u+(gap-6)*.66))
+ }
+ const before=bot.slide;
+ bot.slide+=clamp((clamp(aim,-3.93,3.93)-bot.lane)*9-bot.slide*5.7,-5.7,5.7)*dt;
+ bot.slide=clamp(bot.slide,-2.62,2.62);
+ bot.lane=clamp(bot.lane+bot.slide*dt*clamp(u/5,0,1),-4.18,4.18);
+ bot.tilt+=(clamp((bot.slide-before)/dt*.002+bend*u*u*.00009,-.023,.023)-bot.tilt)*(1-Math.exp(-7*dt));
+ bot.shift=Math.max(0,bot.shift-dt);
+ const next=bot.gear<4&&u>[0,13,22,32][bot.gear]?bot.gear+1:bot.gear>1&&u<[0,0,9,16,24][bot.gear]?bot.gear-1:bot.gear;
+ if(next!==bot.gear){bot.shift=.16;bot.gear=next}
+ const power=(1+push*.18)*(z<100?bot.launch:1)*(i?4.1:4.85)*(1-.012*u)*(bot.shift>0?.11:1);
+ const desired=clamp((target-u)*1.7,-7.8,power);
+ bot.acc+=(desired-bot.acc)*(1-Math.exp(-dt*10));
+ bot.b+=((bot.acc<-.65?1:0)-bot.b)*(1-Math.exp(-dt*15));
+ bot.u=clamp(u+bot.acc*dt,0,34);
+ bot.z+=bot.u*dt;bot.spin+=bot.u*dt/.34;
+ bot.contact=Math.max(0,bot.contact-dt)
+});
+const left=bots[0],right=bots[1];
+if(Math.abs(left.z-right.z)<4.4&&Math.abs(left.lane-right.lane)<1.92){
+ const front=left.z>right.z?left:right,rear=front===left?right:left;
+ if(Math.abs(front.z-rear.z)>4){rear.z=front.z-4.4;rear.u=Math.min(front.u,rear.u);rear.b=1}
+ else{const d=Math.sign(left.lane-right.lane)||1,m=(left.lane+right.lane)*.5;left.lane=m+.96*d;right.lane=m-.96*d;left.slide=right.slide=0}
 }
-function wake14(dt,gas){
- let wake=0,side=0;
+wall14=Math.max(0,wall14-dt);drag14*=Math.exp(-dt*14)
+}
+function pass14(dt){
+ let side=0;
  if(scene)for(const bot of bots){
  const gap=bot.z-s,lateral=bot.lane-x;
- if(gas&&gap>4.5&&gap<30&&v>12&&bot.u>10)
- wake=Math.max(wake,clamp((30-gap)/15,0,1)*clamp((gap-4.5)/3,0,1)*clamp(1-Math.abs(lateral)/1.34,0,1));
  side+=Math.sign(lateral)*clamp(1-Math.abs(gap)/6,0,1)*clamp((4.8-Math.abs(lateral))/2,0,1)*clamp(Math.abs(v-bot.u)/11,0,1)
  }
- draft14+=(wake-draft14)*(1-Math.exp(-dt*(wake>draft14?5:9)));
  side14+=(side-side14)*(1-Math.exp(-dt*11))
 }
 function impact14(force){
@@ -771,13 +823,28 @@ function resolve14(dt,oldS,oldX){
  }
  bot.contact=.19
  }
- if(Math.abs(x)>4.34){
- let dir=Math.sign(x),normal=Math.max(0,v*sin(yaw)*dir);
- x=dir*4.335;
- if(!wall14){v=Math.max(0,v-Math.min(.55*v,.32+.48*normal+.035*normal*normal));impact14(.6+normal)}
- wall14=.22;v=Math.max(0,v-dt*2.7);
- if(yaw*dir>0)yaw=-dir*clamp(.008+normal*.004,.008,.075);
- if(turnRate*dir>0)turnRate*=.18
+ // Project the front and rear corners against the actual curved barrier.
+ const dir=x<0?-1:1,heading=Math.atan(slope(s))+yaw;
+ let penetration=-Infinity,arm=0;
+ if(Math.abs(x)>2.7)for(let length of [-1.93,1.99]){
+ const station=s+length*cos(heading)-dir*.89*sin(heading);
+ const edge=dir*(road(s)+x+length*sin(heading)+dir*.89*cos(heading)-road(station))-5.39;
+ if(edge>penetration){penetration=edge;arm=length}
+ }
+ if(penetration>=0){
+ const normal=Math.max(0,dir*(v*sin(yaw)+arm*turnRate));
+ x-=dir*penetration;
+ if(!wall14&&normal>.2){
+ const tangentSpeed=Math.sqrt(Math.max(0,v*v-Math.min(v,normal)**2));
+ v=Math.max(.31*v,tangentSpeed-.32*normal-.016*normal*normal);
+ impact14(normal)
+ }
+ wall14=.12;
+ const pressure=clamp(Math.max(0,steer*dir)+normal*.11,0,1);
+ drag14=Math.max(drag14,clamp(v/18,0,1)*(.18+.82*pressure));
+ v=Math.max(0,v-dt*(.55+pressure*(2.8+.122*v)));
+ if(dir*yaw>0)yaw*=Math.exp(-dt*(13+normal*.6));
+ if(dir*turnRate>0)turnRate*=Math.exp(-dt*38)
  }
 }
 function opponentZ(){return bots[0].z}
@@ -983,7 +1050,7 @@ fx11=()=>{
  for(let [m,main] of ibLights)m.emissiveIntensity=(main?1.12:.14)*(1+3*bots[1].b);
  bots.forEach(({z,u,b},i)=>{
  let car=i?second:other,paint=i?split:blueBody;
- car.rotation.x=.003*sin(z*1.45)+.009*b;car.position.y+=.003*sin(z*2.7);
+ car.rotation.order="YXZ";car.rotation.x=.003*sin(z*1.45)+bots[i].acc*.0024;car.rotation.z=bots[i].tilt;car.position.y+=.003*sin(z*2.7);
  discs[i].opacity=clamp(u/24,0,.62);
  paint.envMapIntensity=lightBase[i]*(1+(z<54?.45*Math.pow(.5+.5*cos(z*.84),4):0))
  })
@@ -1431,7 +1498,7 @@ function soundInit(){if(!enabled||!window.AudioContext)return;
  if(!audio){audio=new AudioContext();osc=audio.createOscillator();gain=audio.createGain();let filter=audio.createBiquadFilter();filter.frequency.value=425;gain.gain.value=0;osc.type='sawtooth';osc.connect(filter).connect(gain).connect(audio.destination);osc.start();
 let buf=audio.createBuffer(1,audio.sampleRate*2,audio.sampleRate),arr=buf.getChannelData(0);for(let i=0;i<arr.length;i++)arr[i]=Math.random()*2-1;
 function air(){let src=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain();g.gain.value=0;src.buffer=buf;src.loop=true;src.connect(f).connect(g);src.start();return {f,g}}
-wind11=air();wind11.g.connect(audio.destination);
+scrape14=air();scrape14.g.connect(audio.destination);scrape14.f.type="bandpass";scrape14.f.Q.value=.8;wind11=air();wind11.g.connect(audio.destination);
 passes11=bots.map((_,i)=>{let {f,g}=air(),motor=audio.createOscillator(),amp=audio.createGain(),pan=audio.createStereoPanner?.()||audio.createGain();motor.type='triangle';amp.gain.value=.36;motor.connect(amp).connect(g);motor.start();g.connect(pan).connect(audio.destination);return {motor,f,g,pan}})}if(audio.state==='suspended')audio.resume().catch(()=>{})}
 let locked=false;
 const taps=new Map(),pulse=new Map();
@@ -1449,7 +1516,7 @@ function press(key,id){
  held.set(key,id);if(id==='gas')start();paint()
 }
 function release(key){taps.delete(key);held.delete(key);paint()}
-function hush11(){if(wind11)for(let {g} of [wind11,...passes11]){g.gain.cancelScheduledValues(audio.currentTime);g.gain.setTargetAtTime(0,audio.currentTime,.025)}}
+function hush11(){if(wind11)for(let {g} of [wind11,scrape14,...passes11]){g.gain.cancelScheduledValues(audio.currentTime);g.gain.setTargetAtTime(0,audio.currentTime,.025)}}
 function clearInput(){hush11();centerWheel();held.clear();taps.clear();pulse.clear();locked=false;paint()}
 function begin(key,id){
  const wasLocked=locked;
@@ -1518,7 +1585,7 @@ function step(dt){advance11(dt);
  const ease=(a,b,k)=>a+(b-a)*(1-Math.exp(-dt*k));
  steer=ease(steer,steeringResponse(input),input===0||input*steer<0?42:25);hit=Math.max(0,hit-dt);angle=ease(angle,input*105,31);
  transmission(dt,th);const thrust=th*(shift77?.08:1)*[0,5.25,4.2,3.05,2.38,1.91,1.55][gear77]*(1-.16*((rpm77-3800)/2500)**2);
- wake14(dt,th&&!br);const accel=thrust*(1+.095*draft14)-.19-.00043*v*v-(th?0:.46)-br*9.3-Math.abs(steer)*v*.024;
+ pass14(dt);const accel=thrust-.19-.00043*v*v-(th?0:.46)-br*9.3-Math.abs(steer)*v*.024;
  v=clamp(v+dt*accel,0,50.6);
  mode12=ease(mode12,chase,8);
  pull12=ease(pull12,clamp(accel/10,-1,1)*clamp(v/5,0,1),6);
@@ -1564,10 +1631,10 @@ function peripheral12(){
  renderer.autoClear=false;renderer.render(pass,eye)
  }catch(e){blur12=false;console.warn(e)}finally{renderer.autoClear=true}
 }
-function draw(){$('bar').classList.toggle('drafting',state==='run'&&draft14>.2);$('gear').textContent=gear77?'D'+gear77:'N';$('dash').classList.toggle('shifted',shift77>0);if(state!=='ready'||finger===null)wheel.firstElementChild.style.transform='rotate('+angle+'deg)';
+function draw(){$('gear').textContent=gear77?'D'+gear77:'N';$('dash').classList.toggle('shifted',shift77>0);if(state!=='ready'||finger===null)wheel.firstElementChild.style.transform='rotate('+angle+'deg)';
  let a=Math.atan(slope(s))+yaw,cx=road(s)+x,wide=cam.aspect>1,m=mode12;
  let surge=rush*(.72+.28*rush),energy=surge*surge*(1-.5*m);
- let shake=hit*.047*sin(t*106)+energy*(.008*sin(s*1.6)+.004*sin(s*2.7)+.004*sin(s*.87));
+ let shake=drag14*.009*sin(s*6)+hit*.047*sin(t*106)+energy*(.008*sin(s*1.6)+.004*sin(s*2.7)+.004*sin(s*.87));
  let follow=(wide?7.62:7.05)+m*1.65-(wide?1.67:1.19)*surge+pull12*.32;
  cam.fov=(wide?46:58)-m*3+surge*(20-5*m)+near12*2.6;
  if(wide&&raceHeight&&app.clientHeight!==raceHeight)cam.fov=360/PI*Math.atan(Math.tan(cam.fov*PI/360)*app.clientHeight/raceHeight);
@@ -1581,11 +1648,11 @@ function draw(){$('bar').classList.toggle('drafting',state==='run'&&draft14>.2);
  $('car').hidden=true;
  for(let car of traffic){let z=car.start-car.speed*t;car.g.visible=z>Math.max(59,s-12)&&z<s+173&&z<554&&!(z>267&&z<301);if(car.g.visible){car.g.position.set(road(z)-car.lane,.055,-z);car.g.rotation.y=-Math.atan(slope(z))}}
  let z2=secondZ();second.visible=secondShade.visible=z2>s-9&&z2<s+145;
- if(second.visible){second.position.set(road(z2)+bots[1].lane,.018,-z2);second.rotation.y=-Math.atan(slope(z2)+bots[1].slide/Math.max(8,bots[1].u));secondShade.position.set(second.position.x,.031,-z2);secondShade.rotation.y=second.rotation.y;for(let hub of secondHubs)hub.rotation.x=-z2/.341}
+ if(second.visible){second.position.set(road(z2)+bots[1].lane,.018,-z2);second.rotation.y=-Math.atan(slope(z2)+bots[1].slide/Math.max(8,bots[1].u));secondShade.position.set(second.position.x,.031,-z2);secondShade.rotation.y=second.rotation.y;for(let hub of secondHubs)hub.rotation.x=-bots[1].spin}
  let oz=opponentZ();other.visible=otherShade.visible=oz>s-9&&oz<s+155;
  if(other.visible){other.position.set(road(oz)+bots[0].lane,.018,-oz);other.rotation.y=-Math.atan(slope(oz)+bots[0].slide/Math.max(8,bots[0].u));
  otherShade.position.set(other.position.x,.031,-oz);otherShade.rotation.y=other.rotation.y;
- for(let hub of rolling)hub.rotation.x=-oz/.341}
+ for(let hub of rolling)hub.rotation.x=-bots[0].spin}
  fx11();vehicle.position.set(cx,.018,-s);vehicle.rotation.set(0,-a,0,'YXZ');pose();
  shadow.position.set(cx,.031,-s);shadow.rotation.y=-a;
  brakes.value=down('brake')?1:0;
@@ -1607,14 +1674,15 @@ function draw(){$('bar').classList.toggle('drafting',state==='run'&&draft14>.2);
  $('rev').setAttribute('stroke-dasharray',(rpm77/70)+' 100');
  if(audio&&wind11){
 let at=audio.currentTime,live=enabled&&state==='run';
-wind11.f.frequency.setTargetAtTime(350+1250*rush,at,.1);
-wind11.g.gain.setTargetAtTime(live?.33*rush*rush*(1-.24*draft14):0,at,.08);
+scrape14.f.frequency.setTargetAtTime(740+v*25,at,.035);scrape14.g.gain.setTargetAtTime(live?drag14*(.32+.09*sin(s*9)):0,at,.025);wind11.f.frequency.setTargetAtTime(350+1250*rush,at,.1);
+wind11.g.gain.setTargetAtTime(live?.33*rush*rush:0,at,.08);
 passes11.forEach(({motor,f,g,pan},i)=>{
 let dz=bots[i].z-s,dx=bots[i].lane-x,dist=Math.hypot(dx,dz,2),rel=(v-bots[i].u)*dz/dist;
-motor.frequency.setTargetAtTime((85+5*bots[i].u)/(1-rel/343),at,.027);
+const bot=bots[i],rev=bot.u*[0,9.3,5.65,3.97,3.1][bot.gear];
+ motor.frequency.setTargetAtTime(((i?63:48)+rev)/(1-rel/343),at,.045);
 f.frequency.setTargetAtTime(900+rel*16,at,.04);
 if(pan.pan)pan.pan.setTargetAtTime(dx/dist,at,.03);
-g.gain.setTargetAtTime(live?(.21+.21*clamp(Math.abs(v-bots[i].u)/16,0,1))/(1+dist*dist/24):0,at,.04)
+g.gain.setTargetAtTime(live?(bot.shift>0?.52:1)*(.92+.055*bot.acc)*(.21+.21*clamp(Math.abs(v-bots[i].u)/16,0,1))/(1+dist*dist/24):0,at,.04)
 })}
 if(audio){osc.frequency.setTargetAtTime(rpm77/30,audio.currentTime,.025);gain.gain.setTargetAtTime(enabled&&state==='run'?(shift77?.018:down('gas')?.055:.023):0,audio.currentTime,.04)}
  try{renderer.render(scene,cam);peripheral12()}catch(err){if(!scene)throw err;drop3D();resize();renderer.render(scene,cam)}
