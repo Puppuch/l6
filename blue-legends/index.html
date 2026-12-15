@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Blue Legend · V7.7.11</title>
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Blue Legend · V7.7.12</title>
 <style>
 *{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#101729;color:white;font:700 14px Arial,sans-serif;overflow:hidden}
@@ -129,10 +129,13 @@ nav button:hover{filter:brightness(1.15)}
 #wheel{position:relative}
 #wheel:before{content:"";position:absolute;inset:-22% -7% -6% -8%;border-radius:29%}
 @media(min-aspect-ratio:6/5){#wheel{margin-left:3vw;margin-bottom:3vh;width:min(32vh,23vw);height:min(32vh,23vw)}#wheel:before{inset:-24%}#hint{bottom:51%;z-index:3}}
-#vwCredit{position:absolute;bottom:1%;right:2%;color:#b2bfd2;font:10px Arial;text-align:right}#vwCredit a{color:inherit}</style>
+#vwCredit{position:absolute;bottom:1%;right:2%;color:#b2bfd2;font:10px Arial;text-align:right}#vwCredit a{color:inherit}#view12{border-radius:24px;width:clamp(66px,17vmin,95px);height:clamp(35px,10vmin,54px);aspect-ratio:auto;display:flex;justify-content:center;gap:4px;font-size:clamp(9px,2.1vmin,12px);font-weight:800;letter-spacing:.04em}
+#view12 svg{width:26%;color:var(--mint)}
+@media(max-width:500px){header{gap:2vmin}}
+</style>
 <div id="app"><noscript>Abre el archivo en un navegador con JavaScript activado para jugar.</noscript>
 <div id="car"></div><div id="screen"></div>
-<header><button id="pause" aria-label="Pausa"><svg viewBox="0 0 24 24"><path d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg></button><div id="bar"><div id="fill"></div></div><b id="time">00:00.00</b><button id="sound" aria-label="Sonido"><svg viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2z"/><path id="waves" stroke="white" fill="none" stroke-width="2" d="M15 8q4 4 0 8M18 5q7 7 0 14"/></svg></button></header>
+<header><button id="pause" aria-label="Pausa"><svg viewBox="0 0 24 24"><path d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg></button><button id="view12" aria-label="Cambiar cámara"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2 6h5l2-3h6l2 3h5v15H2zM7 13a5 5 0 1 0 10 0 5 5 0 1 0-10 0M9 13a3 3 0 1 1 6 0 3 3 0 1 1-6 0"/></svg><span>SPORT</span></button><div id="bar"><div id="fill"></div></div><b id="time">00:00.00</b><button id="sound" aria-label="Sonido"><svg viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2z"/><path id="waves" stroke="white" fill="none" stroke-width="2" d="M15 8q4 4 0 8M18 5q7 7 0 14"/></svg></button></header>
 <div id="title" hidden></div>
 <div id="hint"><button id="launch">SALIR A PISTA &nbsp; ›</button><span>Desliza a los lados · Suelta para centrar</span></div>
 <div id="bottom">
@@ -167,7 +170,7 @@ nav button:hover{filter:brightness(1.15)}
 <div class="logo"><div class="over">SEAT IBIZA <i>FR</i></div><div class="blue">BLUE</div><div class="legends">LEGEND</div></div>
 <nav><button id="race"><svg viewBox="0 0 32 32"><path d="M5 29V4H7V29ZM9 4H29V20H9Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 4h6v5H9zm12 0h7v5h-7zm-6 5h6v6h-6zm-6 6h6v5H9zm12 0h7v5h-7z"/></svg><span>CARRERA<small>Contrarreloj · 500 m</small></span><b>›</b></button>
 <button id="garage"><svg viewBox="0 0 32 32" style="fill:none;stroke:currentColor;stroke-width:2"><path d="M22 24C39 20 30 10 16 10S-7 20 12 24M8 19l5 5-6 3"/><circle cx="23" cy="6" r="3"/></svg><span>GARAJE 360°<small>Gira y acerca el coche</small></span><b>›</b></button></nav>
-<div class="foot">V7.7.11 <em></em> <span id="record"></span></div></section>
+<div class="foot">V7.7.12 <em></em> <span id="record"></span></div></section>
 <section id="viewer" hidden><div id="surface"></div><button id="airToggle" aria-expanded="true" aria-controls="air">↕ &nbsp; SUSPENSIÓN</button>
 <aside id="air">
 <div class="brand"><i>AIR <span>CONTROL</span></i><output id="airState">LOW</output></div>
@@ -688,7 +691,12 @@ pad.onpointermove=e=>{
  else if(contacts.size===2){let q=[...contacts.values()].find(k=>k!==e),d=k=>Math.max(8,Math.hypot(k.clientX-q.clientX,k.clientY-q.clientY));magnify(d(e)/d(p))}
 };
 let rush=0,fx11=()=>{},wind11,passes11=[],bots=[];
-function grid11(){rush=0;bots=[26,142].map((z,i)=>({z,u:11+i*2,b:0}))}
+let chase=0,mode12=0,pull12=0,bend12=0,near12=0,blur12;
+try{chase=+(localStorage.blueLegendView==='chase')}catch{}
+const switch12=document.getElementById('view12');
+function label12(){switch12.lastElementChild.textContent=chase?'CHASE':'SPORT';switch12.hidden=!scene;switch12.style.display=scene?'':'none'}
+switch12.onclick=()=>{chase=1-chase;try{localStorage.blueLegendView=chase?'chase':'sport'}catch{}label12();if(state!=='run')mode12=chase;dirty=true};
+function grid11(){rush=pull12=bend12=near12=0;mode12=chase;bots=[26,142].map((z,i)=>({z,u:11+i*2,b:0}))}
 grid11();
 function secondZ(){return bots[1].z}
 function advance11(dt){
@@ -1375,7 +1383,7 @@ if(matchMedia('(pointer:coarse)').matches&&!end)$('result').textContent=Math.flo
 if(gain)gain.gain.setTargetAtTime(0,audio.currentTime,.025)}
 function pause(){if(orbit)return;if(state==='run'||state==='ready'){state='paused';modal(false)}}
 function resume(){dirty=true;state=$('hint').hidden?'run':'ready';$('modal').hidden=true;last=performance.now()}
-function reset(){grid11();gear77=shift77=cool77=0;rpm77=850;spin=bounce=spring=0;clearInput();dirty=true;followAngle=Math.atan(slope(0));angle=slip=roll=pitch=turnRate=s=x=v=t=yaw=steer=hit=0;$('hint').hidden=false;resume();draw()}
+function reset(){label12();grid11();gear77=shift77=cool77=0;rpm77=850;spin=bounce=spring=0;clearInput();dirty=true;followAngle=Math.atan(slope(0));angle=slip=roll=pitch=turnRate=s=x=v=t=yaw=steer=hit=0;$('hint').hidden=false;resume();draw()}
 $('pause').onclick=pause;$('reset').onclick=reset;$('go').onclick=()=>state==='finished'?reset():resume();
 $('sound').onclick=()=>{enabled=!enabled;$('waves').style.display=enabled?'':'none';if(enabled)safeSound();else if(gain){gain.gain.value=0;hush11()}};
 window.onblur=()=>{clearInput();if(state==='run')pause()};document.onvisibilitychange=()=>{if(document.hidden&&state==='run')pause()};
@@ -1402,6 +1410,11 @@ function step(dt){advance11(dt);
  steer=ease(steer,steeringResponse(input),input===0||input*steer<0?24:14);hit=Math.max(0,hit-dt);angle=ease(angle,input*105,20);
  transmission(dt,th);const accel=th*(shift77?.13:1)*[0,8.35,7.2,6.1,5.25,4.35,3.8][gear77]*(1-.11*Math.pow((rpm77-4100)/3000,2))-1.12-.00265*v*v-br*16-Math.abs(steer)*v*.048;
  v=clamp(v+dt*accel,0,44);
+ mode12=ease(mode12,chase,8);
+ pull12=ease(pull12,clamp(accel/10,-1,1)*clamp(v/5,0,1),6);
+ bend12=ease(bend12,clamp(Math.atan(slope(s+9+v*.48))-Math.atan(slope(s)),-.36,.36)*rush,5);
+ let close=0;if(scene)bots.forEach(({z,u},i)=>{let gap=Math.hypot(z-s,(i?-3.22:3.22)-x);close=Math.max(close,clamp((10-gap)/7,0,1)*clamp((v-u)/14,0,1))});
+ near12=ease(near12,close,10);
  const tangent=Math.atan(slope(s)),curv=(slope(s+1)-slope(s-1))*.5*Math.pow(cos(tangent),3);
  const steerAngle=steer*(.21/(1+.0033*v*v));
  const target=v*Math.tan(steerAngle)/2.56;
@@ -1427,13 +1440,36 @@ function step(dt){advance11(dt);
  if(s>=finish){t-=dt*(s-finish)/ds;s=finish;state='finished';if(!best||t<best){best=t;try{localStorage.sprint500v6=best}catch{}}modal(true)}
 }
 
+function peripheral12(){
+ if(!scene||rush<.26||ratio<.65||blur12===false)return;
+ try{
+ const {width:w,height:h}=renderer.domElement;
+ if(!blur12){
+ let pass=new T.Scene(),eye=new T.OrthographicCamera(-1,1,1,-1,0,1);
+ let u={frame12:{value:null},amount:{value:0},focus:{value:new T.Vector2()}};
+ let mat=new T.ShaderMaterial({uniforms:u,depthTest:false,depthWrite:false,
+ vertexShader:'varying vec2 p;void main(){p=uv;gl_Position=vec4(position.xy,0.,1.);}',
+ fragmentShader:'varying vec2 p; uniform sampler2D frame12;uniform float amount;uniform vec2 focus;void main(){vec2 ray=p-focus;float edge=smoothstep(.19,.51,abs(p.x-.5))*(1.-smoothstep(.65,1.,p.y));if(edge<.01)discard;vec2 d=ray*amount*edge;vec3 c=vec3(0.);for(int i=0;i<6;i++)c+=texture2D(frame12,p-d*(float(i)*.2)).rgb;gl_FragColor=vec4(c/6.,1.);}'});
+ pass.add(new T.Mesh(new T.PlaneGeometry(2,2),mat));blur12={pass,eye,u,origin:new T.Vector2()}
+ }
+ let {pass,eye,u,origin}=blur12,tex=u.frame12.value;
+ if(!tex||tex.image.width!==w||tex.image.height!==h){tex?.dispose();tex=u.frame12.value=new T.FramebufferTexture(w,h);tex.minFilter=tex.magFilter=T.LinearFilter}
+ renderer.copyFramebufferToTexture(origin,tex);
+ u.amount.value=(rush-.26)*(.052+.02*near12)*(1-.3*mode12);
+ u.focus.value.set(.5+.18*bend12,.59);
+ renderer.autoClear=false;renderer.render(pass,eye)
+ }catch(e){blur12=false;console.warn(e)}finally{renderer.autoClear=true}
+}
 function draw(){$('gear').textContent=gear77?'D'+gear77:'N';$('dash').classList.toggle('shifted',shift77>0);if(state!=='ready'||finger===null)wheel.firstElementChild.style.transform='rotate('+angle+'deg)';
- let a=Math.atan(slope(s))+yaw,cx=road(s)+x,shake=hit*.047*sin(t*106),follow=(cam.aspect>1?8.6:7.65)-rush*(cam.aspect>1?1.82:1.32);
- cam.fov=(cam.aspect>1?44:57)+rush*17;cam.updateProjectionMatrix();
- shake+=rush*rush*(.006*sin(s*1.6)+.003*sin(s*3));
- let ca=followAngle;let exposure=clamp(1-Math.abs(s-53)/12,0,1);renderer.domElement.style.filter=exposure>.01?'brightness('+(1+.23*exposure)+')':'none';
- cam.position.set(cx-follow*sin(ca)+shake-.36*(a-ca),2.18+shake-.49*rush,-s+follow*cos(ca));
- cam.rotation.order='YXZ';cam.rotation.set((cam.aspect>1?-.162:-.137)+.044*rush,-ca,0,'YXZ');
+ let a=Math.atan(slope(s))+yaw,cx=road(s)+x,wide=cam.aspect>1,m=mode12;
+ let surge=rush*(.72+.28*rush),energy=surge*surge*(1-.5*m);
+ let shake=hit*.047*sin(t*106)+energy*(.008*sin(s*1.6)+.004*sin(s*2.7)+.004*sin(s*.87));
+ let follow=(wide?7.62:7.05)+m*1.65-(wide?1.67:1.19)*surge+pull12*.32;
+ cam.fov=(wide?46:58)-m*3+surge*(20-5*m)+near12*2.6;cam.updateProjectionMatrix();
+ let ca=followAngle,look=bend12*.25,side=(a-ca)*-.42+sin(t*39)*near12*.016;
+ let exposure=clamp(1-Math.abs(s-53)/12,0,1);renderer.domElement.style.filter=exposure>.01?'brightness('+(1+.23*exposure)+')':'none';
+ cam.position.set(cx-follow*sin(ca)+shake+side,1.94+.87*m+shake-.39*surge+.06*pull12,-s+follow*cos(ca));
+ cam.rotation.order='YXZ';cam.rotation.set((wide?-.135:-.116)-m*.062+.052*surge-.012*pull12,-ca-look,-.018*steer*rush-.022*bend12,'YXZ');
  sky.position.set(cx,143,-s-490);if(scene){distant.position.z=-s-560;shore.position.z=-s-147}
  if(scene&&vehicle){
  $('car').hidden=true;
@@ -1475,7 +1511,7 @@ if(pan.pan)pan.pan.setTargetAtTime(dx/dist,at,.03);
 g.gain.setTargetAtTime(live?.25/(1+dist*dist/32):0,at,.04)
 })}
 if(audio){osc.frequency.setTargetAtTime(rpm77/30,audio.currentTime,.025);gain.gain.setTargetAtTime(enabled&&state==='run'?(shift77?.018:down('gas')?.055:.023):0,audio.currentTime,.04)}
- try{renderer.render(scene,cam)}catch(err){if(!scene)throw err;drop3D();resize();renderer.render(scene,cam)}
+ try{renderer.render(scene,cam);peripheral12()}catch(err){if(!scene)throw err;drop3D();resize();renderer.render(scene,cam)}
 }
 let last=performance.now(),dirty=true;
 window.addEventListener('resize',()=>dirty=true);
