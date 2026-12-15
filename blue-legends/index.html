@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Blue Legend · V7.7.8</title>
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Blue Legend · V7.7.9</title>
 <style>
 *{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#101729;color:white;font:700 14px Arial,sans-serif;overflow:hidden}
@@ -167,7 +167,7 @@ nav button:hover{filter:brightness(1.15)}
 <div class="logo"><div class="over">SEAT IBIZA <i>FR</i></div><div class="blue">BLUE</div><div class="legends">LEGEND</div></div>
 <nav><button id="race"><svg viewBox="0 0 32 32"><path d="M5 29V4H7V29ZM9 4H29V20H9Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 4h6v5H9zm12 0h7v5h-7zm-6 5h6v6h-6zm-6 6h6v5H9zm12 0h7v5h-7z"/></svg><span>CARRERA<small>Contrarreloj · 500 m</small></span><b>›</b></button>
 <button id="garage"><svg viewBox="0 0 32 32" style="fill:none;stroke:currentColor;stroke-width:2"><path d="M22 24C39 20 30 10 16 10S-7 20 12 24M8 19l5 5-6 3"/><circle cx="23" cy="6" r="3"/></svg><span>GARAJE 360°<small>Gira y acerca el coche</small></span><b>›</b></button></nav>
-<div class="foot">V7.7.8 <em></em> <span id="record"></span></div></section>
+<div class="foot">V7.7.9 <em></em> <span id="record"></span></div></section>
 <section id="viewer" hidden><div id="surface"></div><button id="airToggle" aria-expanded="true" aria-controls="air">↕ &nbsp; SUSPENSIÓN</button>
 <aside id="air">
 <div class="brand"><i>AIR <span>CONTROL</span></i><output id="airState">LOW</output></div>
@@ -608,7 +608,7 @@ function buildStudio(contact){
  for(let [x,y,z,col,p] of [[-4,5,3,0xffe6ce,125],[3,4,-3,0xd3eaff,145],[0,6,0,0xffffff,92],[-4,2,-3,0x77cfff,53],[3,2,4,0xffb584,55]]){let lamp=new T.PointLight(col,p,15,2);lamp.position.set(x,y,z);showroom.add(lamp)}
  studioLight=new T.PointLight(0xc0e1ff,55,9);showroom.add(studioLight)
 }
-let other,otherShade,rolling=[],az,elev,zoom,contacts=new Map();
+let second,secondShade,secondHubs,other,otherShade,rolling=[],az,elev,zoom,contacts=new Map();
 const airNow=[10,10],airGoal=[10,10];
 let heldAir=null;
 function panel(on){
@@ -687,6 +687,7 @@ pad.onpointermove=e=>{
  if(contacts.size===1){az-=(e.clientX-p.clientX)*6/innerWidth;elev=clamp(elev+(e.clientY-p.clientY)*1.65/innerHeight,.04,.65);dirty=true}
  else if(contacts.size===2){let q=[...contacts.values()].find(k=>k!==e),d=k=>Math.max(8,Math.hypot(k.clientX-q.clientX,k.clientY-q.clientY));magnify(d(e)/d(p))}
 };
+function secondZ(){return 142+12*t}
 function opponentZ(){return 26+10.5*t}
 
 
@@ -786,15 +787,91 @@ if(tunnel>.0&&q.y>4.9)diffuseColor.rgb+=vec3(.24,.13,.048)*exp(-abs(abs(q.x)-3.8
 px=[];co=[];ind=[]}
 function ribbon(start,end,x1,x2,y,col,step=1){for(let i=start;i<end;i+=step){let j=Math.min(i+step,end),a=road(i),b=road(j);quad([a+x1,y,-i],[a+x2,y,-i],[b+x2,y,-j],[b+x1,y,-j],col)}}
 makeCar();
-other=vehicle.clone(true);other.remove(other.children[vehicle.children.indexOf(rig)]);
-let silver=paints['Car Paint'].clone();silver.color.setHex(0xe5e8eb);
+const mkMat=(color,metalness=.35,roughness=.32)=>new T.MeshStandardMaterial({color,metalness,roughness,side:T.DoubleSide});
+const dark=mkMat(0x070b12),pink=mkMat(0xff2678),alloy=mkMat(0xb9c2ce,.78),blueBody=paints['Car Paint'].clone();
+blueBody.color.setHex(0x0756cf);blueBody.side=T.DoubleSide;
+const meshR=(parent,g,m,x=0,y=0,z=0)=>{let o=new T.Mesh(g,m);o.position.set(x,y,z);parent.add(o);return o};
+const blockR=(p,m,x,y,z,w,h,d)=>meshR(p,new T.BoxGeometry(w,h,d),m,x,y,z);
+function lineR(p,m,r,...pts){return meshR(p,new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(a=>new T.Vector3(...a))),12,r,6,false),m)}
+function scirocco(){
+ let car=new T.Group(),glass=mkMat(0x081321,.56,.14),led=new T.MeshBasicMaterial({color:0xff2430}),red=mkMat(0x780214),lamp=mkMat(0xb9ddff);
+ // Longitudinal sections: width, belt height, roof and upper width
+ let stations=[[-2.15,.66,.54,.66,.54],[-2.09,.79,.60,.704,.62],[-1.85,.884,.687,.748,.685],[-1.38,.916,.776,.82,.735],[-1.04,.89,.806,.86,.75],[-.35,.87,.849,1.235,.648],[-.16,.872,.86,1.286,.63],[.42,.878,.889,1.313,.633],[1.07,.929,.933,1.292,.646],[1.37,.941,.957,1.254,.655],[1.54,.929,.969,1.19,.67],[1.92,.887,.955,.987,.708],[2.015,.82,.89,.947,.718],[2.05,.75,.765,.8,.69]];
+ function section(z){let i=1;while(i<stations.length-1&&stations[i][0]<z)i++;let a=stations[i-1],b=stations[i],t=(z-a[0])/(b[0]-a[0]);return a.map((v,k)=>v+(b[k]-v)*t)}
+ let pos=[],ids=[],windows=[],prev=0;
+ for(let j=0;j<=136;j++){
+ let z=-2.15+4.2*j/136,[,w,h,y,r]=section(z),dz=Math.min(Math.abs(z+1.31),Math.abs(z-1.29)),base=dz<.359?.326+Math.sqrt(.359**2-dz*dz):.095;
+ let ring=[[w-.048,base],[w-.018,base+(h-base)*.21],[w-.029,base+(h-base)*.43],[w,h-.055],[w,h],[w-.055,h+.018],[r+.04,y-.048],[r,y-.018],[r*.75,y-.004],[0,y]];
+ ring.push(...ring.slice(0,-1).reverse().map(([x,y])=>[-x,y]));
+ let start=pos.length/3;
+ ring.forEach(([x,y],k)=>{pos.push(x,y,z);if(!j||!k)return;
+ let m=Math.min(k,19-k),win=(m===6&&z>-.89&&z<1.46&&Math.abs(z-.615)>.048)||(m>=8&&((z>-.994&&z<-.29)||(z>1.47&&z<1.9)));
+ (win?windows:ids).push(prev+k-1,start+k-1,start+k,prev+k-1,start+k,prev+k)});
+ prev=start
+ }
+ for(let i=1;i<18;i++)ids.push(0,i,i+1,prev,prev+i+1,prev+i);
+ let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(ids.concat(windows));g.addGroup(0,ids.length,0);g.addGroup(ids.length,windows.length,1);g.computeVertexNormals();meshR(car,g,[blueBody,glass]);
+ blockR(car,dark,0,.29,-2.16,1.04,.232,.03);blockR(car,dark,0,.55,-2.16,.77,.073,.03);
+ blockR(car,dark,0,.10,-2.11,1.57,.046,.16);blockR(car,dark,0,.178,2.035,1.45,.152,.057);
+ blockR(car,blueBody,0,1.225,1.465,1.37,.04,.235).rotation.x=.1;
+ blockR(car,led,0,1.197,1.585,.44,.018,.02);
+ for(let d of [-1,1]){
+ blockR(car,dark,d*.87,.103,0,.088,.062,1.99);
+ blockR(car,blueBody,d*.86,.792,.46,.045,.042,.163);
+ let mirror=meshR(car,new T.SphereGeometry(1,12,8),dark,d*.918,.897,-.659);mirror.scale.set(.133,.059,.095);
+ for(let [sign,mat,yy,zz] of [[1,red,.792,2.023],[-1,glass,.556,-2.118]]){
+ let unit=new T.Group();car.add(unit);unit.position.set(.584*d,yy,zz);unit.rotation.y=sign*d*.21;unit.rotation.z=d*.106;
+ 
+ let path=new T.Shape(),outline=sign>0?[[-.262,.055],[.14,.085],[.25,.066],[.215,-.036],[.127,-.078],[-.131,-.065]]:[[-.226,.059],[.191,.094],[.244,.034],[.15,-.068],[-.154,-.073]];
+ outline.forEach(([x,y],i)=>path[i?'lineTo':'moveTo'](x*d,y));path.closePath();
+ let lens=meshR(unit,new T.ExtrudeGeometry(path,{depth:.062,bevelSize:.009,bevelThickness:.008,bevelSegments:2}),mat,0,0,-.031);
+ unit.position.z=sign>0?2.061:-2.145;
+ 
+ lineR(unit,sign>0?led:lamp,.009,[-.197*d,.026,.043*sign],[-.115*d,-.036,.044*sign],[.083*d,-.036,.044*sign],[.199*d,.045,.043*sign])
+ }
+ blockR(car,dark,d*.657,.28,-2.123,.203,.179,.05);for(let j=0;j<3;j++)blockR(car,lamp,d*.636,.218+j*.049,-2.154,.094,.023,.013);
+ let pipe=meshR(car,new T.CylinderGeometry(.053,.053,.134,16),alloy,d*.586,.142,2.03);pipe.rotation.x=PI/2;
+ meshR(car,new T.CircleGeometry(.045,16),dark,d*.586,.142,2.099)
+ }
+ 
+ blockR(car,blueBody,0,.346,2.044,1.5,.216,.05);
+ blockR(car,dark,0,.215,2.068,1.44,.036,.018);
+ for(let d of [-1,1])blockR(car,red,d*.591,.339,2.077,.205,.033,.02);
+ const vw=tex(128,128,c=>{c.fillStyle='#080c11';c.fillRect(0,0,128,128);c.strokeStyle='#c2cfdd';c.lineWidth=8;c.beginPath();c.arc(64,64,59,0,7);c.stroke();c.stroke(new Path2D('M40 11L64 58 88 11M9 42L45 114 64 72 83 114 119 42'))});
+ for(let d of [-1,1])meshR(car,new T.CircleGeometry(.062,32),new T.MeshBasicMaterial({map:vw}),0,d>0?.709:.642,d>0?2.055:-2.17).rotation.y=d>0?0:PI;
+ for(let w of wheels){
+ let ax=w.axle.clone(true),d=Math.sign(w.center[0]);ax.position.set(.78*d,.336,w.center[2]<0?-1.31:1.29);ax.scale.setScalar(.985);
+ ax.traverse(o=>{if(o.isMesh){if(o.material===paints.Rosa)o.material=mkMat(0xfcdc00);else if(o.material!==paints.TIRE&&o.material!==paints.Rotor)o.material=dark}});
+ car.add(ax);rolling.push(ax.children[0])
+ }
+ return car
+}
+other=scirocco();
+second=vehicle.clone(true);second.remove(second.children[vehicle.children.indexOf(rig)]);
+let split=paints['Car Paint'].clone();split.color.setHex(0xffffff);split.metalness=.38;
+split.onBeforeCompile=shader=>{
+ shader.vertexShader='varying float sideX;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nsideX=position.x;');
+ shader.fragmentShader='varying float sideX;\n'+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=abs(sideX)<.018?vec3(1.,.04,.26):(sideX>0.?vec3(.94):vec3(.009,.012,.02));')
+};
 const trim=new Map(Object.entries(paints).map(([k,m])=>[m,k]));
-other.traverse(o=>{if(o.name==='Rear shelf'||o.name==='personal77')o.visible=false;if(!o.isMesh)return;let k=trim.get(o.material);
- if(k==='Car Paint')o.material=silver;
+second.traverse(o=>{if(o.name==='Rear shelf'||o.name==='personal77')o.visible=false;if(!o.isMesh)return;let k=trim.get(o.material);
+ if(k==='Car Paint')o.material=split;
  else if(pack.car.mats[k]?.url||/vinilo/i.test(k))o.visible=false;
- else if(/rosa/i.test(k)){o.material=o.material.clone();o.material.color.setHex(0x282e37)}
+ else if(k==='Rosa')o.material=pink;
+ if(k==='Grafito'||k==='BlackPaint'||k==='Plastic2'){
+ let g=o.geometry,attr=g.attributes.position,arr=g.index.array,kept=[];
+ for(let j=0;j<arr.length;j+=3){let tri=arr.subarray(j,j+3);
+ if(k==="BlackPaint"&&tri.every(i=>Math.abs(attr.getX(i))<.304&&attr.getY(i)>.35&&attr.getY(i)<.51&&(attr.getZ(i)>2.08||attr.getZ(i)<-2.21)))continue;
+ kept.push(...tri)}
+ if(kept.length!==arr.length){o.geometry=g.clone();o.geometry.setIndex(kept)}
+ }
 });
-rolling=wheels.map(w=>other.children[vehicle.children.indexOf(w.axle)].children[0]);
+secondHubs=wheels.map(w=>second.children[vehicle.children.indexOf(w.axle)].children[0]);
+blockR(second,pink,.419,.173,-2.215,.052,.23,.023).rotation.x=.12;
+for(let d of [-1,1])blockR(second,pink,d*.667,.288,-2.073,.052,.082,.018).rotation.z=d*.34;
+blockR(second,pink,.415,.199,2.088,.018,.082,.016);let heart=[];for(let i=0;i<33;i++){let a=i*PI/16;heart.push([.415+.054*sin(a)**3,.131+.0036*(13*cos(a)-5*cos(2*a)-2*cos(3*a)-cos(4*a)),2.099])}
+lineR(second,pink,.009,...heart);
+secondShade=shadow.clone();scene.add(second,secondShade);
 otherShade=shadow.clone();scene.add(other,otherShade);
 let rg=new T.PlaneGeometry(11,610,1,610);rg.rotateX(-PI/2);rg.translate(0,0,-275);let pos=rg.attributes.position;
 for(let i=0;i<pos.count;i++)pos.setX(i,pos.getX(i)+road(-pos.getZ(i)));
@@ -1315,6 +1392,8 @@ function step(dt){
   if(opponentZ()-s>4.1){s=opponentZ()-4.36;v=Math.min(v,9)}
   else{x=1.31;yaw=Math.min(yaw,0)}hit=.14
  }
+ if(scene&&Math.abs(x+3.22)<1.9&&Math.abs(secondZ()-s)<4.35){
+ if(secondZ()-s>4.1){s=secondZ()-4.36;v=Math.min(v,10)}else{x=-1.31;yaw=Math.max(yaw,0)}hit=.14}
  if(Math.abs(x)>4.34){
  let dir=Math.sign(x);x=dir*4.33;
  if(hit===0){v*=.46;hit=.43;if(navigator.userActivation?.hasBeenActive)navigator.vibrate?.(35)}
@@ -1332,6 +1411,8 @@ function draw(){$('gear').textContent=gear77?'D'+gear77:'N';$('dash').classList.
  if(scene&&vehicle){
  $('car').hidden=true;
  for(let car of traffic){let z=car.start-car.speed*t;car.g.visible=z>Math.max(59,s-12)&&z<s+173&&z<554&&!(z>267&&z<301);if(car.g.visible){car.g.position.set(road(z)-car.lane,.055,-z);car.g.rotation.y=-Math.atan(slope(z))}}
+ let z2=secondZ();second.visible=secondShade.visible=z2>s-9&&z2<s+145;
+ if(second.visible){second.position.set(road(z2)-3.22,.018,-z2);second.rotation.y=-Math.atan(slope(z2));secondShade.position.set(second.position.x,.031,-z2);secondShade.rotation.y=second.rotation.y;for(let hub of secondHubs)hub.rotation.x=-z2/.341}
  let oz=opponentZ();other.visible=otherShade.visible=oz>s-9&&oz<s+155;
  if(other.visible){other.position.set(road(oz)+3.22,.018,-oz);other.rotation.y=-Math.atan(slope(oz));
  otherShade.position.set(other.position.x,.031,-oz);otherShade.rotation.y=other.rotation.y;
