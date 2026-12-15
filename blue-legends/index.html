@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Blue Legend · V7.7.10</title>
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Blue Legend · V7.7.11</title>
 <style>
 *{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#101729;color:white;font:700 14px Arial,sans-serif;overflow:hidden}
@@ -167,7 +167,7 @@ nav button:hover{filter:brightness(1.15)}
 <div class="logo"><div class="over">SEAT IBIZA <i>FR</i></div><div class="blue">BLUE</div><div class="legends">LEGEND</div></div>
 <nav><button id="race"><svg viewBox="0 0 32 32"><path d="M5 29V4H7V29ZM9 4H29V20H9Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 4h6v5H9zm12 0h7v5h-7zm-6 5h6v6h-6zm-6 6h6v5H9zm12 0h7v5h-7z"/></svg><span>CARRERA<small>Contrarreloj · 500 m</small></span><b>›</b></button>
 <button id="garage"><svg viewBox="0 0 32 32" style="fill:none;stroke:currentColor;stroke-width:2"><path d="M22 24C39 20 30 10 16 10S-7 20 12 24M8 19l5 5-6 3"/><circle cx="23" cy="6" r="3"/></svg><span>GARAJE 360°<small>Gira y acerca el coche</small></span><b>›</b></button></nav>
-<div class="foot">V7.7.10 <em></em> <span id="record"></span></div></section>
+<div class="foot">V7.7.11 <em></em> <span id="record"></span></div></section>
 <section id="viewer" hidden><div id="surface"></div><button id="airToggle" aria-expanded="true" aria-controls="air">↕ &nbsp; SUSPENSIÓN</button>
 <aside id="air">
 <div class="brand"><i>AIR <span>CONTROL</span></i><output id="airState">LOW</output></div>
@@ -687,8 +687,18 @@ pad.onpointermove=e=>{
  if(contacts.size===1){az-=(e.clientX-p.clientX)*6/innerWidth;elev=clamp(elev+(e.clientY-p.clientY)*1.65/innerHeight,.04,.65);dirty=true}
  else if(contacts.size===2){let q=[...contacts.values()].find(k=>k!==e),d=k=>Math.max(8,Math.hypot(k.clientX-q.clientX,k.clientY-q.clientY));magnify(d(e)/d(p))}
 };
-function secondZ(){return 142+12*t}
-function opponentZ(){return 26+10.5*t}
+let rush=0,fx11=()=>{},wind11,passes11=[],bots=[];
+function grid11(){rush=0;bots=[26,142].map((z,i)=>({z,u:11+i*2,b:0}))}
+grid11();
+function secondZ(){return bots[1].z}
+function advance11(dt){
+rush+=(clamp((v-2)/35,0,1)-rush)*(1-Math.exp(-dt*3));
+bots.forEach((bot,i)=>{
+let z=bot.z,curve=Math.abs(slope(z+24)-slope(z+6)),target=12+i*2+1.5*sin(t*.85+i*3)-clamp((curve-.05)*19,0,5);
+bot.b+=((target<bot.u-.36?1:0)-bot.b)*(1-Math.exp(-dt*12));
+bot.u+=clamp(target-bot.u,-4,2)*dt;bot.z+=bot.u*dt
+})}
+function opponentZ(){return bots[0].z}
 
 
 
@@ -798,7 +808,7 @@ function scirocco(){
  lens.transparent=true;lens.opacity=.21;lens.depthWrite=false;
  red.emissive.setHex(0x550007);
  let neon=new T.MeshBasicMaterial({color:0xff2733}),white=new T.MeshBasicMaterial({color:0xe9f9ff}),reflector=mkMat(0x95302a);
- let materials={0:metal,1:black,4:reflector,5:metal,57:glass,60:neon,62:dark,63:blueBody,64:red,67:metal,68:metal,77:metal,82:metal,85:lampMat(),86:lampMat(),87:white,89:metal,90:white,104:lens};
+ vwLights=[neon,red];let materials={0:metal,1:black,4:reflector,5:metal,57:glass,60:neon,62:dark,63:blueBody,64:red,67:metal,68:metal,77:metal,82:metal,85:lampMat(),86:lampMat(),87:white,89:metal,90:white,104:lens};
  function lampMat(){return mkMat(0x65819a,.54,.19)}
  blueBody.color.setHex(0x005bd8);blueBody.metalness=.56;blueBody.roughness=.21;
  let raw=Uint8Array.from(atob(pack.vw.bytes),s=>s.charCodeAt(0)),dv=new DataView(raw.buffer),off=0;
@@ -812,12 +822,13 @@ function scirocco(){
  blockR(car,black,0,.26,0,1.44,.15,3.54);
  for(let w of wheels){
  let ax=w.axle.clone(true),d=Math.sign(w.center[0]);ax.position.set(.764*d,.329,w.center[2]<0?-1.24:1.25);ax.scale.setScalar(.966);
- ax.traverse(o=>{if(o.isMesh){if(o.material===paints.Rosa)o.material=mkMat(0xffdf00);else if(o.material!==paints.TIRE&&o.material!==paints.Rotor)o.material=dark}});
+ ax.traverse(o=>{if(o.isMesh){if(o.material===paints.Rosa)o.material=mkMat(0xb09a19);else if(o.material!==paints.TIRE&&o.material!==paints.Rotor)o.material=rim11}});
  car.add(ax);rolling.push(ax.children[0])
  }
  return car
 }
-other=scirocco();
+let vwLights,ibLights=[],rim11=mkMat(0x040608,.62,.27);
+other=scirocco();for(let child of other.children)if(child.isMesh)child.position.y-=.014;
 second=vehicle.clone(true);second.remove(second.children[vehicle.children.indexOf(rig)]);
 let split=paints['Car Paint'].clone();split.color.setHex(0xffffff);split.metalness=.38;
 split.onBeforeCompile=shader=>{
@@ -826,9 +837,13 @@ split.onBeforeCompile=shader=>{
 };
 const trim=new Map(Object.entries(paints).map(([k,m])=>[m,k]));
 second.traverse(o=>{if(o.name==='Rear shelf'||o.name==='personal77')o.visible=false;if(!o.isMesh)return;let k=trim.get(o.material);
- if(k==='Car Paint')o.material=split;
+ if(k==='Parabrisas solar'||k==='GLASS'){o.material=o.material.clone();Object.assign(o.material,{opacity:.84,metalness:.18,specularIntensity:.51,roughness:.16,envMapIntensity:1});o.material.color.setHex(0x102032)}
+ else if(k==='Car Paint')o.material=split;
  else if(pack.car.mats[k]?.url||/vinilo/i.test(k))o.visible=false;
- else if(k==='Rosa')o.material=pink;
+ else if(k==='Rosa')o.material=mkMat(0x411821);
+else if(k==='Rotor')o.material=mkMat(0x36393e);
+else if(k==='lamp2'||k==='taillight2'){o.material=o.material.clone();o.material.color.multiplyScalar(.45);ibLights.push([o.material,k==='lamp2'])}
+else if(k==='taillight'){o.material=o.material.clone();o.material.color.setHex(0x281322);o.material.opacity=.52}
  if(k==='Grafito'||k==='BlackPaint'||k==='Plastic2'){
  let g=o.geometry,attr=g.attributes.position,arr=g.index.array,kept=[];
  for(let j=0;j<arr.length;j+=3){let tri=arr.subarray(j,j+3);
@@ -844,6 +859,40 @@ blockR(second,pink,.415,.199,2.088,.018,.082,.016);let heart=[];for(let i=0;i<33
 lineR(second,pink,.009,...heart);
 secondShade=shadow.clone();scene.add(second,secondShade);
 otherShade=shadow.clone();scene.add(other,otherShade);
+for(let dx of [-.616,-.494]){
+ let profile=heart.map(([x,y])=>new T.Vector2(x-.415,y-.131));
+ let tube=new T.Shape(profile);tube.holes.push(new T.Path(profile.map(p=>p.clone().multiplyScalar(.84))));
+ meshR(second,new T.ExtrudeGeometry(tube,{depth:.162,bevelEnabled:false}),mkMat(0x55585e,.82,.22),dx,.215,1.88);
+ meshR(second,new T.ShapeGeometry(new T.Shape(profile)),new T.MeshBasicMaterial({color:0x030304,side:T.DoubleSide}),dx,.215,2.034)
+}
+let discs=[rolling,secondHubs].map((hubs,i)=>{
+ let mat=new T.MeshBasicMaterial({color:0x151822,transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide});
+ hubs.forEach((hub,j)=>{
+ let d=Math.sign(wheels[j].center[0]),xx=d*.119;
+ let disk=meshR(hub,new T.RingGeometry(.055,.252,40),mat);disk.rotation.y=PI/2;disk.position.x=xx;
+ if(i){
+ let lip=meshR(hub,new T.TorusGeometry(.245,.005,5,40),alloy);lip.rotation.y=PI/2;lip.position.x=xx;
+ let pts=[];for(let n=0;n<5;n++){let a=n*PI*.4;for(let side of [-1,1])for(let [radius,ang] of [[.046,a],[.15,a+.19*side],[.15,a+.19*side],[.245,a+.33*side]])pts.push(xx-d*.003,radius*sin(ang),radius*cos(ang))}
+ let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pts,3));hub.add(new T.LineSegments(g,new T.LineBasicMaterial({color:0xc2c8ce})))
+ }
+ let patch=shadow.clone();patch.scale.set(.19,.13,1);patch.position.copy(hub.parent.position);patch.position.y=.016;hub.parent.parent.add(patch)
+ });return mat
+});
+let pins=new T.InstancedMesh(new T.BoxGeometry(.091,.018,.19),new T.MeshBasicMaterial({color:0xfff0cc}),560),matrix=new T.Matrix4(),num=0;
+for(let z=0;z<550;z+=4)for(let dx of [-4.91,-1.62,1.62,4.91])pins.setMatrixAt(num++,matrix.makeRotationY(-Math.atan(slope(z))).setPosition(road(z)+dx,.029,-z));
+pins.count=num;scene.add(pins);
+let lightBase=[blueBody,split].map(m=>m.envMapIntensity);
+fx11=()=>{
+ vwLights[0].color.setHex(0xde1525).multiplyScalar(.77+2*bots[0].b);
+ vwLights[1].emissiveIntensity=.44+4*bots[0].b;
+ for(let [m,main] of ibLights)m.emissiveIntensity=(main?1.12:.14)*(1+3*bots[1].b);
+ bots.forEach(({z,u,b},i)=>{
+ let car=i?second:other,paint=i?split:blueBody;
+ car.rotation.x=.003*sin(z*1.45)+.009*b;car.position.y+=.003*sin(z*2.7);
+ discs[i].opacity=clamp(u/24,0,.62);
+ paint.envMapIntensity=lightBase[i]*(1+(z<54?.45*Math.pow(.5+.5*cos(z*.84),4):0))
+ })
+};
 let rg=new T.PlaneGeometry(11,610,1,610);rg.rotateX(-PI/2);rg.translate(0,0,-275);let pos=rg.attributes.position;
 for(let i=0;i<pos.count;i++)pos.setX(i,pos.getX(i)+road(-pos.getZ(i)));
 mirror=new T.WebGLRenderTarget(368,288);refCam=new T.PerspectiveCamera();
@@ -1262,7 +1311,11 @@ wheel.onpointermove=e=>{if(finger===e.pointerId)dragWheel(e.clientX)};
 wheel.onpointerup=wheel.onlostpointercapture=wheel.onpointercancel=e=>{if(finger===e.pointerId)centerWheel()};
 let held=new Map(),controls=['gas','brake'];
 function soundInit(){if(!enabled||!window.AudioContext)return;
- if(!audio){audio=new AudioContext();osc=audio.createOscillator();gain=audio.createGain();let filter=audio.createBiquadFilter();filter.frequency.value=425;gain.gain.value=0;osc.type='sawtooth';osc.connect(filter).connect(gain).connect(audio.destination);osc.start()}if(audio.state==='suspended')audio.resume().catch(()=>{})}
+ if(!audio){audio=new AudioContext();osc=audio.createOscillator();gain=audio.createGain();let filter=audio.createBiquadFilter();filter.frequency.value=425;gain.gain.value=0;osc.type='sawtooth';osc.connect(filter).connect(gain).connect(audio.destination);osc.start();
+let buf=audio.createBuffer(1,audio.sampleRate*2,audio.sampleRate),arr=buf.getChannelData(0);for(let i=0;i<arr.length;i++)arr[i]=Math.random()*2-1;
+function air(){let src=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain();g.gain.value=0;src.buffer=buf;src.loop=true;src.connect(f).connect(g);src.start();return {f,g}}
+wind11=air();wind11.g.connect(audio.destination);
+passes11=bots.map((_,i)=>{let {f,g}=air(),motor=audio.createOscillator(),amp=audio.createGain(),pan=audio.createStereoPanner?.()||audio.createGain();motor.type='triangle';amp.gain.value=.36;motor.connect(amp).connect(g);motor.start();g.connect(pan).connect(audio.destination);return {motor,f,g,pan}})}if(audio.state==='suspended')audio.resume().catch(()=>{})}
 let locked=false;
 const taps=new Map(),pulse=new Map();
 const down=id=>(id==='gas'&&locked)||[...held.values()].includes(id)||(pulse.get(id)||0)>performance.now();
@@ -1279,7 +1332,8 @@ function press(key,id){
  held.set(key,id);if(id==='gas')start();paint()
 }
 function release(key){taps.delete(key);held.delete(key);paint()}
-function clearInput(){centerWheel();held.clear();taps.clear();pulse.clear();locked=false;paint()}
+function hush11(){if(wind11)for(let {g} of [wind11,...passes11]){g.gain.cancelScheduledValues(audio.currentTime);g.gain.setTargetAtTime(0,audio.currentTime,.025)}}
+function clearInput(){hush11();centerWheel();held.clear();taps.clear();pulse.clear();locked=false;paint()}
 function begin(key,id){
  const wasLocked=locked;
  press(key,id);
@@ -1321,9 +1375,9 @@ if(matchMedia('(pointer:coarse)').matches&&!end)$('result').textContent=Math.flo
 if(gain)gain.gain.setTargetAtTime(0,audio.currentTime,.025)}
 function pause(){if(orbit)return;if(state==='run'||state==='ready'){state='paused';modal(false)}}
 function resume(){dirty=true;state=$('hint').hidden?'run':'ready';$('modal').hidden=true;last=performance.now()}
-function reset(){gear77=shift77=cool77=0;rpm77=850;spin=bounce=spring=0;clearInput();dirty=true;followAngle=Math.atan(slope(0));angle=slip=roll=pitch=turnRate=s=x=v=t=yaw=steer=hit=0;$('hint').hidden=false;resume();draw()}
+function reset(){grid11();gear77=shift77=cool77=0;rpm77=850;spin=bounce=spring=0;clearInput();dirty=true;followAngle=Math.atan(slope(0));angle=slip=roll=pitch=turnRate=s=x=v=t=yaw=steer=hit=0;$('hint').hidden=false;resume();draw()}
 $('pause').onclick=pause;$('reset').onclick=reset;$('go').onclick=()=>state==='finished'?reset():resume();
-$('sound').onclick=()=>{enabled=!enabled;$('waves').style.display=enabled?'':'none';if(enabled)safeSound();else if(gain)gain.gain.value=0};
+$('sound').onclick=()=>{enabled=!enabled;$('waves').style.display=enabled?'':'none';if(enabled)safeSound();else if(gain){gain.gain.value=0;hush11()}};
 window.onblur=()=>{clearInput();if(state==='run')pause()};document.onvisibilitychange=()=>{if(document.hidden&&state==='run')pause()};
 let turnRate=0,slip=0,followAngle=Math.atan(slope(0)),roll=0,pitch=0;
 let gear77=0,rpm77=850,shift77=0,cool77=0;
@@ -1342,7 +1396,7 @@ function transmission(dt,th){
  const target=gear77?clamp(shaft*ratios77[gear77],th?1740:850,6900):850;
  rpm77+=(target-rpm77)*(1-Math.exp(-dt*15));
 }
-function step(dt){
+function step(dt){advance11(dt);
  const th=+down('gas'),br=+down('brake'),input=clamp(wheelAxis+down('right')-down('left'),-1,1);
  const ease=(a,b,k)=>a+(b-a)*(1-Math.exp(-dt*k));
  steer=ease(steer,steeringResponse(input),input===0||input*steer<0?24:14);hit=Math.max(0,hit-dt);angle=ease(angle,input*105,20);
@@ -1360,11 +1414,11 @@ function step(dt){
  pitch=ease(pitch,clamp(accel*.0018,-.028,.018)*(v>1?1:0),6);
  const ds=along*dt;x+=v*dt*sin(yaw-slip)/Math.cos(tangent);s+=ds;t+=dt;drivePose(dt);
  if(scene&&Math.abs(x-3.22)<1.9&&Math.abs(opponentZ()-s)<4.35){
-  if(opponentZ()-s>4.1){s=opponentZ()-4.36;v=Math.min(v,9)}
+  if(opponentZ()-s>4.1){s=opponentZ()-4.36;v=Math.min(v,bots[0].u)}
   else{x=1.31;yaw=Math.min(yaw,0)}hit=.14
  }
  if(scene&&Math.abs(x+3.22)<1.9&&Math.abs(secondZ()-s)<4.35){
- if(secondZ()-s>4.1){s=secondZ()-4.36;v=Math.min(v,10)}else{x=-1.31;yaw=Math.max(yaw,0)}hit=.14}
+ if(secondZ()-s>4.1){s=secondZ()-4.36;v=Math.min(v,bots[1].u)}else{x=-1.31;yaw=Math.max(yaw,0)}hit=.14}
  if(Math.abs(x)>4.34){
  let dir=Math.sign(x);x=dir*4.33;
  if(hit===0){v*=.46;hit=.43;if(navigator.userActivation?.hasBeenActive)navigator.vibrate?.(35)}
@@ -1374,10 +1428,12 @@ function step(dt){
 }
 
 function draw(){$('gear').textContent=gear77?'D'+gear77:'N';$('dash').classList.toggle('shifted',shift77>0);if(state!=='ready'||finger===null)wheel.firstElementChild.style.transform='rotate('+angle+'deg)';
- let a=Math.atan(slope(s))+yaw,cx=road(s)+x,shake=hit*.047*sin(t*106),follow=cam.aspect>1?8.6:7.65;
+ let a=Math.atan(slope(s))+yaw,cx=road(s)+x,shake=hit*.047*sin(t*106),follow=(cam.aspect>1?8.6:7.65)-rush*(cam.aspect>1?1.82:1.32);
+ cam.fov=(cam.aspect>1?44:57)+rush*17;cam.updateProjectionMatrix();
+ shake+=rush*rush*(.006*sin(s*1.6)+.003*sin(s*3));
  let ca=followAngle;let exposure=clamp(1-Math.abs(s-53)/12,0,1);renderer.domElement.style.filter=exposure>.01?'brightness('+(1+.23*exposure)+')':'none';
- cam.position.set(cx-follow*sin(ca)+shake-.36*(a-ca),2.18+shake+v*.003,-s+follow*cos(ca));
- cam.rotation.order='YXZ';cam.rotation.set(cam.aspect>1?-.162:-.137,-ca,0,'YXZ');
+ cam.position.set(cx-follow*sin(ca)+shake-.36*(a-ca),2.18+shake-.49*rush,-s+follow*cos(ca));
+ cam.rotation.order='YXZ';cam.rotation.set((cam.aspect>1?-.162:-.137)+.044*rush,-ca,0,'YXZ');
  sky.position.set(cx,143,-s-490);if(scene){distant.position.z=-s-560;shore.position.z=-s-147}
  if(scene&&vehicle){
  $('car').hidden=true;
@@ -1388,7 +1444,7 @@ function draw(){$('gear').textContent=gear77?'D'+gear77:'N';$('dash').classList.
  if(other.visible){other.position.set(road(oz)+3.22,.018,-oz);other.rotation.y=-Math.atan(slope(oz));
  otherShade.position.set(other.position.x,.031,-oz);otherShade.rotation.y=other.rotation.y;
  for(let hub of rolling)hub.rotation.x=-oz/.341}
- vehicle.position.set(cx,.018,-s);vehicle.rotation.set(0,-a,0,'YXZ');pose();
+ fx11();vehicle.position.set(cx,.018,-s);vehicle.rotation.set(0,-a,0,'YXZ');pose();
  shadow.position.set(cx,.031,-s);shadow.rotation.y=-a;
  brakes.value=down('brake')?1:0;
  roadMesh.material.uniforms.car.value.set(cx,a,-s);
@@ -1407,7 +1463,18 @@ function draw(){$('gear').textContent=gear77?'D'+gear77:'N';$('dash').classList.
  }
  $('speed').textContent=Math.round(v*3.6);$('time').textContent=format(t);$('fill').style.width=distance(s)/5+'%';
  $('rev').setAttribute('stroke-dasharray',(rpm77/70)+' 100');
- if(audio){osc.frequency.setTargetAtTime(rpm77/30,audio.currentTime,.025);gain.gain.setTargetAtTime(enabled&&state==='run'?(shift77?.018:down('gas')?.055:.023):0,audio.currentTime,.04)}
+ if(audio&&wind11){
+let at=audio.currentTime,live=enabled&&state==='run';
+wind11.f.frequency.setTargetAtTime(350+1250*rush,at,.1);
+wind11.g.gain.setTargetAtTime(live?.33*rush*rush:0,at,.08);
+passes11.forEach(({motor,f,g,pan},i)=>{
+let dz=bots[i].z-s,dx=(i?-3.22:3.22)-x,dist=Math.hypot(dx,dz,2),rel=(v-bots[i].u)*dz/dist;
+motor.frequency.setTargetAtTime((85+5*bots[i].u)/(1-rel/343),at,.027);
+f.frequency.setTargetAtTime(900+rel*16,at,.04);
+if(pan.pan)pan.pan.setTargetAtTime(dx/dist,at,.03);
+g.gain.setTargetAtTime(live?.25/(1+dist*dist/32):0,at,.04)
+})}
+if(audio){osc.frequency.setTargetAtTime(rpm77/30,audio.currentTime,.025);gain.gain.setTargetAtTime(enabled&&state==='run'?(shift77?.018:down('gas')?.055:.023):0,audio.currentTime,.04)}
  try{renderer.render(scene,cam)}catch(err){if(!scene)throw err;drop3D();resize();renderer.render(scene,cam)}
 }
 let last=performance.now(),dirty=true;
