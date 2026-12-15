@@ -1565,6 +1565,8 @@ $('sound').onclick=()=>{enabled=!enabled;$('waves').style.display=enabled?'':'no
 window.onblur=()=>{clearInput();if(state==='run')pause()};document.onvisibilitychange=()=>{if(document.hidden&&state==='run')pause()};
 let turnRate=0,slip=0,followAngle=Math.atan(slope(0)),roll=0,pitch=0;
 let gear77=0,rpm77=850,shift77=0,cool77=0;
+const up14=[0,4100,4450,4550,4600,4650];
+const down14=[0,0,1420,2160,2570,2900,3070];
 const ratios77=[0,3.55,2.13,1.52,1.16,.94,.78];
 function transmission(dt,th){
  shift77=Math.max(0,shift77-dt);cool77=Math.max(0,cool77-dt);
@@ -1572,11 +1574,14 @@ function transmission(dt,th){
  let next=gear77;
  if(v<.28&&!th)next=0;
  else if(!gear77)next=1;
- else if(!cool77){
- if(gear77<6&&shaft*ratios77[gear77]>(th?6080:4900))next++;
- else if(gear77>1&&shaft*ratios77[gear77]<(th?2840:1780))next--;
+ else {
+ const rev=shaft*ratios77[gear77];
+ if(!cool77&&gear77<6&&rev>up14[gear77]-(th?0:340))next++;
+ else if(gear77>1&&(!cool77||rev<1250)){
+ while(next>1&&shaft*ratios77[next]<down14[next]-(th?0:180))next--;
  }
- if(next!==gear77){shift77=(gear77&&next) ? .19 : 0;cool77=.42;gear77=next}
+ }
+ if(next!==gear77){shift77=(gear77&&next)?(next>gear77?.155:.13):0;cool77=.36;gear77=next}
  const target=gear77?clamp(shaft*ratios77[gear77],th?1740:850,6900):850;
  rpm77+=(target-rpm77)*(1-Math.exp(-dt*15));
 }
@@ -1584,7 +1589,7 @@ function step(dt){advance11(dt);
  const th=+down('gas'),br=+down('brake'),input=clamp(wheelAxis+down('right')-down('left'),-1,1);
  const ease=(a,b,k)=>a+(b-a)*(1-Math.exp(-dt*k));
  steer=ease(steer,steeringResponse(input),input===0||input*steer<0?42:25);hit=Math.max(0,hit-dt);angle=ease(angle,input*105,31);
- transmission(dt,th);const thrust=th*(shift77?.08:1)*[0,5.25,4.2,3.05,2.38,1.91,1.55][gear77]*(1-.16*((rpm77-3800)/2500)**2);
+ transmission(dt,th);const thrust=th*(shift77?.08:1)*[0,5.25,4.72,3.65,2.92,2.26,1.89][gear77]*(1-.16*((rpm77-3800)/2500)**2);
  pass14(dt);const accel=thrust-.19-.00043*v*v-(th?0:.46)-br*9.3-Math.abs(steer)*v*.024;
  v=clamp(v+dt*accel,0,50.6);
  mode12=ease(mode12,chase,8);
