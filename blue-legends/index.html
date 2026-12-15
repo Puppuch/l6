@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Blue Legend · V7.7.3</title>
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Blue Legend · V7.7.4</title>
 <style>
 *{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#101729;color:white;font:700 14px Arial,sans-serif;overflow:hidden}
@@ -167,7 +167,7 @@ nav button:hover{filter:brightness(1.15)}
 <div class="logo"><div class="over">SEAT IBIZA <i>FR</i></div><div class="blue">BLUE</div><div class="legends">LEGEND</div></div>
 <nav><button id="race"><svg viewBox="0 0 32 32"><path d="M5 29V4H7V29ZM9 4H29V20H9Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 4h6v5H9zm12 0h7v5h-7zm-6 5h6v6h-6zm-6 6h6v5H9zm12 0h7v5h-7z"/></svg><span>CARRERA<small>Contrarreloj · 500 m</small></span><b>›</b></button>
 <button id="garage"><svg viewBox="0 0 32 32" style="fill:none;stroke:currentColor;stroke-width:2"><path d="M22 24C39 20 30 10 16 10S-7 20 12 24M8 19l5 5-6 3"/><circle cx="23" cy="6" r="3"/></svg><span>GARAJE 360°<small>Gira y acerca el coche</small></span><b>›</b></button></nav>
-<div class="foot">V7.7.3 <em></em> <span id="record"></span></div></section>
+<div class="foot">V7.7.4 <em></em> <span id="record"></span></div></section>
 <section id="viewer" hidden><div id="surface"></div><button id="airToggle" aria-expanded="true" aria-controls="air">↕ &nbsp; SUSPENSIÓN</button>
 <aside id="air">
 <div class="brand"><i>AIR <span>CONTROL</span></i><output id="airState">LOW</output></div>
@@ -1053,19 +1053,26 @@ let state='ready',s=0,x=0,v=0,t=0,yaw=0,steer=0,frame=-1,hit=0,ratio=1,clock=0,c
 try{best=Number(localStorage.sprint500v6)||0}catch{}
 function resize(){let w=innerWidth,h=innerHeight;cam.aspect=w/h;cam.fov=w>h?44:57;cam.updateProjectionMatrix();renderer.setPixelRatio(Math.min(2,devicePixelRatio,1350/Math.max(w,h))*ratio);renderer.setSize(w,h,false)}
 resize();window.addEventListener('resize',resize);
-let wheelAxis=0, finger=null,origin=0,turnWidth=1,angle=0;
+let wheelAxis=0, finger=null,extreme=0,origin=0,turnWidth=1,angle=0;
 const wheel=$('wheel');
 function centerWheel(){finger=null;wheelAxis=0;if(state!=='run'){angle=0;wheel.firstElementChild.style.transform='rotate(0deg)'}}
 // Keep full wheel travel. Increase sensitivity around the centre without clipping the ends.
 function steeringResponse(axis){return axis*2/(1+Math.abs(axis))}
-function dragWheel(clientX){let dx=clientX-origin;
- if(Math.abs(dx)>turnWidth)origin=clientX-Math.sign(dx)*turnWidth;
- let q=Math.sign(dx)*clamp((Math.abs(dx)-2.5)/(turnWidth-2.5),0,1);
+function dragWheel(clientX){
+ // Reverse from the farthest point of the current stroke. Ignore thumb jitter.
+ const dir=Math.sign(wheelAxis);
+ if(dir && (clientX-extreme)*dir<0){
+   if((extreme-clientX)*dir<=3)return;
+   origin=extreme;
+ }
+ const dx=clientX-origin;
+ const q=Math.sign(dx)*clamp((Math.abs(dx)-2.5)/(turnWidth-2.5),0,1);
+ extreme=clientX;
  wheelAxis=q*(.36+.64*Math.abs(q));if(state==='ready')wheel.firstElementChild.style.transform='rotate('+(wheelAxis*105)+'deg)'}
 wheel.onpointerdown=e=>{
  if(finger!==null||state==='paused'||state==='finished')return;
  e.preventDefault();finger=e.pointerId;const box=wheel.getBoundingClientRect();
- turnWidth=clamp(box.width*.34,34,52);origin=e.clientX;
+ turnWidth=clamp(box.width*.245,27,36);extreme=origin=e.clientX;
  wheel.setPointerCapture(finger);dragWheel(e.clientX)
 };
 wheel.onpointermove=e=>{if(finger===e.pointerId)dragWheel(e.clientX)};
