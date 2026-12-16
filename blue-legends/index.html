@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><link rel="author" href="credits.txt"><title>Blue Legend · V7.8.9</title>
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><link rel="author" href="credits.txt"><title>Blue Legend · V7.8.10</title>
 <style>
 *{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#101729;color:white;font:700 14px Arial,sans-serif;overflow:hidden}
@@ -150,6 +150,34 @@ html,body{height:100%;overscroll-behavior:none;-webkit-text-size-adjust:100%;tex
 #curve83{position:absolute;top:calc(env(safe-area-inset-top) + clamp(63px,16vmin,92px));left:22%;transform:translateX(-50%) skewX(-7deg);color:#ffc457;background:#061126ed;display:flex;align-items:center;gap:8px;padding:5px 12px;border-radius:5px;pointer-events:none;border-bottom:3px solid currentColor;font-size:clamp(17px,5vmin,28px);font-weight:1000;font-style:italic;line-height:1;font-variant-numeric:tabular-nums}
 #curve83 svg{height:1.26em;width:1.26em;fill:currentColor}
 #curve83[hidden],.lobby #curve83,#curve83.covered{display:none}
+#modal.done10{display:block;position:absolute;inset:0;max-height:none;overflow:auto;background:linear-gradient(110deg,#050e20fa,#0a1a31eb);text-align:left;color:#f5fbff;padding:clamp(10px,4vh,36px) max(5vw,env(safe-area-inset-left));box-sizing:border-box;touch-action:pan-y}
+#modal.done10[hidden],#modal.done10>:is(.big,.sub,#result,#final82,#reset),#pod10[hidden]{display:none!important}
+#pod10{max-width:820px;margin:auto;font:600 clamp(12px,3.3vmin,16px)/1.25 Arial,sans-serif;font-variant-numeric:tabular-nums;touch-action:pan-y}
+#pod10 *{box-sizing:border-box;touch-action:pan-y}
+#pod10 header,#pod10 footer,#pod10 form,.line10{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#pod10 header{border-bottom:1px solid #ffffff26;padding-bottom:8px;color:#74ffed;font-size:.92em;letter-spacing:2px}
+#pod10 button{width:auto;padding:.75em 1.3em;font:bold .94em Arial;letter-spacing:.03em;background:#173453;color:white;border:1px solid #547195;touch-action:manipulation}
+#pod10 button.primary{background:#69ffeb;color:#041627;border-color:transparent}
+#pod10 button:disabled{opacity:.55}
+#pod10 main{display:grid;grid-template-columns:1fr 1.1fr;gap:5%;padding:1em 0;align-items:center}
+#pod10 small{color:#a7bfd9;text-transform:uppercase;letter-spacing:.1em;font-size:.84em}
+#pod10 strong{display:block;font:italic 1000 clamp(36px,12vmin,68px)/1.1 Arial;letter-spacing:-.05em}
+#pod10 .line10{border-bottom:1px solid #ffffff16;padding:.54em 0}
+#pod10 .line10 b,#pod10 .mine{color:#6effea}
+#pod10 .line10 i{font-style:normal;text-align:right;width:5.7em}
+#pod10 .stats10{display:flex;gap:1.75em;margin-top:1.3em}
+#pod10 .stats10 b{display:block;font-size:1.32em}
+#pod10 footer{padding-top:.75em;border-top:1px solid #ffffff26}
+#pod10 form{margin:10px 0 5px}
+#pod10 input{background:#122947;border:1px solid #476180;color:white;padding:.55em .85em;min-width:0;flex:1;font-size:16px;border-radius:8px;user-select:text;touch-action:auto}
+#pod10 .rank10{max-height:38vh;overflow-y:auto;overscroll-behavior:contain;margin:.75em 0}
+#pod10 .rank10 span{flex:1;overflow:hidden;text-overflow:ellipsis}
+#pod10 #note10{color:#b4cbe0;font-size:.93em;margin:6px 0}
+@media(max-aspect-ratio:1/1){#pod10 main{grid-template-columns:1fr;gap:1.5em}#pod10 footer{flex-wrap:wrap}#pod10 header{letter-spacing:1px}#pod10 .rank10{max-height:43vh}}
+@media(max-height:360px){#modal.done10{padding-top:7px;padding-bottom:7px}#pod10 main{padding:.5em 0}#pod10 .line10{padding:.35em 0}}
+#pod10{width:min(90vw,820px)}#pod10 header{position:static}#pod10 header button{aspect-ratio:auto}#modal.done10{justify-items:stretch}
+
+#modal.done10>#go,#modal.done10>#menu75{display:none!important}
 </style>
 <div id="app"><noscript>Abre el archivo en un navegador con JavaScript activado para jugar.</noscript>
 <div id="car"></div><div id="screen"></div>
@@ -184,11 +212,11 @@ html,body{height:100%;overscroll-behavior:none;-webkit-text-size-adjust:100%;tex
 <path id="badge" d="M132 59H158L171 81 158 103H132L119 81Z" stroke="#d4ffff" stroke-width="1.5" fill="#60f4ed"/><text id="gear" x="144" y="89">N</text></svg></div>
 <div class="pair">
 <button id="brake" aria-label="Freno"><svg viewBox="0 0 32 32"><rect x="1" y="7" width="30" height="19" rx="4"/><path stroke="#293341" stroke-width="3" stroke-dasharray="3 3" d="M6 14h22M6 20h22"/></svg></button><button id="gas" aria-label="Acelerador"><svg viewBox="0 0 32 48"><path d="M9 2h17q5 0 4 6l-5 34q-1 4-5 4H5q-5 0-4-6L5 7q1-5 4-5"/><path stroke="#15363a" stroke-width="3" d="M12 9L8 39M18 9l-4 30M24 9l-4 30"/></svg></button></div></div>
-<div id="modal" hidden><div class="sub">4,6 KM</div><div class="big" id="heading"></div><div id="result"></div><div id="final82" hidden></div><button id="go">Continuar</button><button id="reset">Reiniciar</button><button id="menu75">Menú principal</button></div><section id="home"><!-- <div id="vwCredit"><a href="https://sketchfab.com/3d-models/volkswagen-scirocco-2008-2017-678ba41d2bd74e7791f91a5ffcac478b" target="_blank" rel="noopener">Scirocco · Merc_TV / Mercedesiarz_2025</a> · adapt. · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></div> -->
+<div id="modal" hidden><section id="pod10" hidden></section><div class="sub">4,6 KM</div><div class="big" id="heading"></div><div id="result"></div><div id="final82" hidden></div><button id="go">Continuar</button><button id="reset">Reiniciar</button><button id="menu75">Menú principal</button></div><section id="home"><!-- <div id="vwCredit"><a href="https://sketchfab.com/3d-models/volkswagen-scirocco-2008-2017-678ba41d2bd74e7791f91a5ffcac478b" target="_blank" rel="noopener">Scirocco · Merc_TV / Mercedesiarz_2025</a> · adapt. · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></div> -->
 <div class="logo"><div class="over">SEAT IBIZA <i>FR</i></div><div class="blue">BLUE</div><div class="legends">LEGEND</div></div>
 <nav><button id="race"><svg viewBox="0 0 32 32"><path d="M5 29V4H7V29ZM9 4H29V20H9Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 4h6v5H9zm12 0h7v5h-7zm-6 5h6v6h-6zm-6 6h6v5H9zm12 0h7v5h-7z"/></svg><span>CONTRARRELOJ<small>4,6 km</small></span><b>›</b></button>
 <button id="garage"><svg viewBox="0 0 32 32" style="fill:none;stroke:currentColor;stroke-width:2"><path d="M22 24C39 20 30 10 16 10S-7 20 12 24M8 19l5 5-6 3"/><circle cx="23" cy="6" r="3"/></svg><span>GARAJE 360°<small>Gira y acerca el coche</small></span><b>›</b></button></nav>
-<div class="foot">V7.8.9 <em></em> <span id="record"></span></div></section>
+<div class="foot">V7.8.10 <em></em> <span id="record"></span></div></section>
 <section id="viewer" hidden><div id="surface"></div><button id="airToggle" aria-expanded="true" aria-controls="air">↕ &nbsp; SUSPENSIÓN</button>
 <aside id="air">
 <div class="brand"><i>AIR <span>CONTROL</span></i><output id="airState">LOW</output></div>
@@ -693,7 +721,7 @@ function airPose(){
  for(let body of [shell,mirrorBody]){body.position.y=(f+r)*.5;body.rotation.x=pitch}
 }
 function restoreView(){az=2.42;elev=.17;zoom=1;dirty=true}
-function home(){$('start82').hidden=$('split82').hidden=true;heldAir=null;airNow.splice(0,2,...airGoal);
+function home(){close10();$('start82').hidden=$('split82').hidden=true;heldAir=null;airNow.splice(0,2,...airGoal);
  if(gain)gain.gain.value=0;
  clearInput();contacts.clear();restoreView();$('modal').hidden=true;state='ready';orbit=true;fitRace();app.classList.add('lobby');
  $('home').hidden=false;$('viewer').hidden=true;$('record').textContent=best?'RÉCORD  '+format(best):'CONTRARRELOJ';
@@ -871,7 +899,7 @@ function pass14(dt){
  side14+=(side-side14)*(1-Math.exp(-dt*11))
 }
 function impact14(force){
- if(force<.28)return;
+ if(force<.28)return;if(state==="run"&&force>=1){if(t-lastHit10>.65)hits10++;lastHit10=t}
  if(hit<=0&&state==='run'&&navigator.userActivation?.hasBeenActive&&navigator.vibrate){
  try{navigator.vibrate(Math.round(clamp(8+force*3,9,65)))}catch{}
  }
@@ -2149,7 +2177,89 @@ try{
  if(valid(data.run))reference82=data.run;
  if(valid(data.personal))personal82=data.personal
 }catch{}
-function reset82(){
+const boardURL10='https://mantledb.sh/v2/bl-46-cc15ba154d76d3d3/scores';
+let lastHit10=-1,peak10=0,hits10=0,previous10=[],request10=0,score10,alias10='';
+try{alias10=localStorage.aliasBL10||''}catch{}
+const pod10=$('pod10');
+function close10(){
+ request10++;pod10.hidden=true;$('modal').classList.remove('done10')
+}
+function results10(){
+ request10++;
+ const old=previous10.reduce((a,b)=>a+b,0),diff=Math.round(t*100)-Math.round(old*100);
+ const delta=n=>(n<0?'−':n>0?'+':'±')+(Math.abs(n)/100).toFixed(2)+' s';
+ const tag=!old?'Primera marca':diff<0?'Nuevo récord personal · '+delta(diff):delta(diff)+' frente a tu récord';
+ const peak=Math.round(peak10*3.6);
+ score10={cs:Math.round(t*100)};
+ pod10.hidden=false;$('modal').classList.add('done10');
+ pod10.innerHTML='<header>BLUE LEGEND <button id="ranking10">Top 10 ↗</button></header><main><div><small>Contrarreloj · 4,6 km</small><strong>'+format(t)+'</strong><div style="color:#76ffeb">'+tag+'</div><div class="stats10"><div><small>Máxima</small><b>'+peak+' km/h</b></div><div><small>Impactos</small><b>'+hits10+'</b></div></div></div><div><small>Sectores · frente a tu mejor tiempo</small>'+
+ rows82.map(({part,record},i)=>{
+ const gap=Math.round(part*100)-Math.round((previous10[i]||0)*100);
+ return '<div class="line10"><b>S'+(i+1)+(record?' ★':'')+'</b><span>'+format(part)+'</span><i style="color:'+(gap<0?'#6effea':gap>0&&old?'#ff9792':'#bbcde3')+'">'+(old?delta(gap):'—')+'</i></div>'
+ }).join('')+'<div class="line10"><small>Mejor teórico</small><b>'+format(personal82.reduce((a,b)=>a+b,0))+'</b></div></div></main><footer><button id="home10">Menú</button><button id="share10">Registrar tiempo</button><button class="primary" id="retry10">Repetir ›</button></footer>';
+ $('home10').onclick=home;$('retry10').onclick=()=>{reset();start()};
+ $('ranking10').onclick=()=>rank10(false);$('share10').onclick=()=>rank10(true)
+}
+function rank10(focus){
+ pod10.innerHTML='<header>TOP 10 · 4,6 KM<button id="back10">‹ Resultados</button></header><form id="form10"><input id="alias10" maxlength="16" placeholder="Alias público" aria-label="Alias público" required autocomplete="off"><button class="primary" id="send10">Publicar '+format(t)+'</button></form><small>Tabla pública de MantleDB · Un tiempo por alias. Evita datos personales.</small><div id="note10" role="status"></div><div class="rank10" id="list10"></div>';
+ $('back10').onclick=results10;$('alias10').value=alias10;
+ if(focus)$('alias10').focus();
+ $('form10').onsubmit=e=>{e.preventDefault();const n=$('alias10').value.trim().normalize('NFC');if(!/^[\p{L}\p{N}][\p{L}\p{N} ._-]{0,15}$/u.test(n)){$('note10').textContent='Usa un alias de hasta 16 caracteres que empiece por letra o número.';return}load10(n)};
+ load10('')
+}
+const row10=n=>'p_'+n.normalize('NFC').toLowerCase();
+async function board10(signal,method='GET',body){
+ const res=await fetch(boardURL10,{method,signal,credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',cache:'no-store',...(body?{headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});
+ if(res.status===404&&method==='GET')return null;
+ if(!res.ok)throw Error();
+ if(method!=='GET')return;
+ const reader=res.body.getReader(),decoder=new TextDecoder();
+ let size=0,raw='';
+ while(true){
+ const {done,value}=await reader.read();if(done)break;
+ if((size+=value.length)>131072){await reader.cancel();throw Error()}
+ raw+=decoder.decode(value,{stream:true})
+ }
+ const data=JSON.parse(raw+decoder.decode());
+ if(!data||typeof data!=='object'||Array.isArray(data))throw Error();
+ const valid=new Map();
+ for(const [k,v] of Object.entries(data)){
+ if(!Array.isArray(v)||v.length!==2)continue;
+ const [n,cs]=v;
+ if(typeof n==='string'&&/^[\p{L}\p{N}][\p{L}\p{N} ._-]{0,15}$/u.test(n)&&row10(n)===k&&Number.isInteger(cs)&&cs>=9090&&cs<8640000)valid.set(k,{name:n,cs})
+ }
+ return valid
+}
+async function load10(name){
+ const token=++request10,btn=$('send10'),note=$('note10');
+ btn.disabled=!!name;note.textContent=name?'Guardando…':'Consultando marcas…';
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);
+ try{
+ const {signal}=controller,cs=score10.cs,key=row10(name||alias10);
+ let rows=await board10(signal),saved=false;if(token!==request10)return;
+ if(name&&cs<(rows?.get(key)?.cs??Infinity)){
+ await board10(signal,rows?'PATCH':'POST',{[key]:[name,cs]});
+ rows=await board10(signal);if(token!==request10)return;
+ if(!rows?.has(key))throw Error();
+ saved=rows.get(key).cs===cs;
+ if(saved){alias10=name;try{localStorage.aliasBL10=name}catch{}}
+ }
+ const top=Array.from((rows||new Map()).values()).sort((a,b)=>a.cs-b.cs||a.name.localeCompare(b.name,'es'));
+ top.forEach((r,i)=>{r.mine=row10(r.name)===key;r.pos=i+1});
+ const data={top,me:top.find(r=>r.mine),saved};
+ const list=$('list10');list.replaceChildren();
+ for(const row of data.top.slice(0,10)){
+ const line=document.createElement('div');line.className='line10'+(row.mine?' mine':'');
+ for(const v of ['#'+row.pos,row.name,format(row.cs/100)]){const cell=document.createElement(line.children.length===1?'span':'b');cell.textContent=v;line.appendChild(cell)}
+ list.appendChild(line)
+ }
+ note.textContent=(name?data.saved?'Marca guardada. ':'Se conserva el mejor tiempo de ese alias. ':'')+(data.me?'#'+data.me.pos+' · '+data.me.name+' · '+format(data.me.cs/100):data.top.length?'':'Todavía no hay marcas.')
+ }catch{if(token===request10)note.textContent='Sin conexión con la tabla. Vuelve a intentarlo.'}
+ finally{clearTimeout(timeout);if(token===request10)btn.disabled=false}
+}
+
+
+function reset82(){close10();peak10=hits10=0;lastHit10=-1;previous10=reference82.slice();
  left82=0;stamp82=-1;lights82=locked82=false;splits82=[];rows82=[];until82=0;
  $('start82').hidden=$('split82').hidden=$('final82').hidden=true;
  $('final82').replaceChildren()
@@ -2243,11 +2353,11 @@ window.addEventListener('pointercancel',e=>release(e.pointerId),true);
 window.addEventListener('mouseup',()=>end('mouse'));
 $('launch').onclick=()=>{locked=true;start();paint()};
 const keys={ArrowUp:'gas',ArrowDown:'brake',ArrowLeft:'left',ArrowRight:'right',KeyW:'gas',KeyS:'brake',KeyA:'left',KeyD:'right'};
-window.onkeydown=e=>{if(orbit){if(e.code==='Escape')home();return}if(keys[e.code]){e.preventDefault();if(!e.repeat)press(e.code,keys[e.code])}if(e.code==='Escape'&&!e.repeat)state==='paused'?resume():pause()};
+window.onkeydown=e=>{if(state==="finished")return;if(orbit){if(e.code==='Escape')home();return}if(keys[e.code]){e.preventDefault();if(!e.repeat)press(e.code,keys[e.code])}if(e.code==='Escape'&&!e.repeat)state==='paused'?resume():pause()};
 window.onkeyup=e=>release(e.code);
 window.oncontextmenu=e=>e.preventDefault();
 function format(t){let n=Math.round(t*100),two=x=>String(x).padStart(2,'0');return two(Math.floor(n/6000))+':'+two(Math.floor(n/100)%60)+'.'+two(n%100)}
-function modal(end){curve83.hidden=true;show82(end);$('start82').hidden=$('split82').hidden=true;clearInput();$('modal').hidden=false;$('heading').textContent=end?'¡META!':'PAUSA';$('go').textContent=end?'Otro intento':'Continuar';$('reset').hidden=end;
+function modal(end){if(end)results10();else close10();curve83.hidden=true;show82(end);$('start82').hidden=$('split82').hidden=true;clearInput();$('modal').hidden=false;$('heading').textContent=end?'¡META!':'PAUSA';$('go').textContent=end?'Otro intento':'Continuar';$('reset').hidden=end;
 $('result').textContent=end?format(t)+'   ·   Récord '+format(best):'← →   Girar    ·    ↑   Gas    ·    ↓   Freno';
 if(matchMedia('(pointer:coarse)').matches&&!end)$('result').textContent=Math.floor(distance(s))+' / 4600 m';
 if(gain)gain.gain.setTargetAtTime(0,audio.currentTime,.025)}
@@ -2320,7 +2430,7 @@ function step(dt){advance11(dt);
  const oldS=s,oldX=x,ds=v*dt*cos(mid)/Math.sqrt(1+grade(s)**2*cos(mid)**2);
  x+=v*dt*sin(mid)+road(s)-road(s+ds);s+=ds;
  yaw=clamp(heading+rotation*dt-Math.atan(slope(s)),-.62,.62);
- t+=dt;drivePose(dt);
+ peak10=Math.max(peak10,v);t+=dt;drivePose(dt);
  resolve14(dt,oldS,oldX);
  followAngle=ease(followAngle,Math.atan(slope(s))+yaw*.49,5.6);
  if(lights82&&t>.64){lights82=false;$('start82').hidden=true}
