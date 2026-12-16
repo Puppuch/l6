@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><link rel="author" href="credits.txt"><title>Blue Legend · V7.8.7</title>
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><link rel="author" href="credits.txt"><title>Blue Legend · V7.8.8</title>
 <style>
 *{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#101729;color:white;font:700 14px Arial,sans-serif;overflow:hidden}
@@ -188,7 +188,7 @@ html,body{height:100%;overscroll-behavior:none;-webkit-text-size-adjust:100%;tex
 <div class="logo"><div class="over">SEAT IBIZA <i>FR</i></div><div class="blue">BLUE</div><div class="legends">LEGEND</div></div>
 <nav><button id="race"><svg viewBox="0 0 32 32"><path d="M5 29V4H7V29ZM9 4H29V20H9Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 4h6v5H9zm12 0h7v5h-7zm-6 5h6v6h-6zm-6 6h6v5H9zm12 0h7v5h-7z"/></svg><span>CONTRARRELOJ<small>4,6 km</small></span><b>›</b></button>
 <button id="garage"><svg viewBox="0 0 32 32" style="fill:none;stroke:currentColor;stroke-width:2"><path d="M22 24C39 20 30 10 16 10S-7 20 12 24M8 19l5 5-6 3"/><circle cx="23" cy="6" r="3"/></svg><span>GARAJE 360°<small>Gira y acerca el coche</small></span><b>›</b></button></nav>
-<div class="foot">V7.8.7 <em></em> <span id="record"></span></div></section>
+<div class="foot">V7.8.8 <em></em> <span id="record"></span></div></section>
 <section id="viewer" hidden><div id="surface"></div><button id="airToggle" aria-expanded="true" aria-controls="air">↕ &nbsp; SUSPENSIÓN</button>
 <aside id="air">
 <div class="brand"><i>AIR <span>CONTROL</span></i><output id="airState">LOW</output></div>
@@ -1270,7 +1270,10 @@ function sign(z,labels){
  c.fillStyle='white';c.font='bold 101px Arial';c.fillText(v[1],512,v[2]?211:237,945);
  if(v[2]){c.font='bold 88px Arial';c.fillText(v[2],512,299,940)}
  c.strokeStyle='#f1f5fa';c.lineWidth=20;c.lineJoin='round';
- for(const j of i?[512]:[254,770]){
+ if(i&&(z===1260||z===3490)){
+ c.fillStyle='#ffcb34';c.fillRect(22,317,980,93);
+ c.fillStyle='#161a22';c.font='bold 77px Arial';c.fillText('SORTIDA TANCADA',512,390,940)
+ }else for(const j of i?[512]:[254,770]){
  c.save();c.translate(j,v[2]?357:328);c.scale(1,v[2]?.68:1);
  if(i&&z!==4168)c.rotate(-2.39);else if(z===4168)c.rotate(i?Math.PI:2.54);
  c.beginPath();c.moveTo(0,-62);c.lineTo(0,54);c.moveTo(-54,0);c.lineTo(0,54);c.lineTo(54,0);c.stroke();c.restore()
@@ -1627,6 +1630,33 @@ function fork84(start,end){
 const leaves85=pines.map(map=>new T.MeshBasicMaterial({map,side:T.DoubleSide,alphaTest:.47}));
 const treeGeo85=new T.PlaneGeometry(1,1);
 // Collector ramps run outside the playable safety barrier.
+const shut88=tex(512,256,c=>{
+ c.fillStyle='#f9f4e3';c.fillRect(0,151,512,98);
+ c.fillStyle='#d71c1f';
+ for(let i=0;i<512;i+=102){c.beginPath();c.moveTo(i,249);c.lineTo(i+49,249);c.lineTo(i+99,151);c.lineTo(i+50,151);c.fill()}
+ c.beginPath();c.arc(256,89,85,0,2*PI);c.fill();
+ c.strokeStyle='white';c.lineWidth=7;c.stroke();c.fillStyle='white';c.fillRect(195,72,122,34)
+});
+function closure88(i){
+ const t=i-1268>=0&&i<1320?i-1268:i>=3504&&i<3556?i-3504:-1;
+ if(t<0)return false;
+ const red=t%4<2,c=red?0xe42c1b:0xe6e4da;
+ const p=(u,h,k)=>[road(k)+5.38+u,h,-k];
+ const profile=[[0,0],[.01,.22],[.17,.54],[.17,.78],[.47,.78],[.47,.49],[.61,.2],[.61,0]];
+ for(let j=1;j<profile.length;j++){
+ const v=profile[j-1],w=profile[j];
+ quad(p(...v,i),p(...w,i),p(...w,i+1),p(...v,i+1),c,j===4?1.12:.87)
+ }
+ if(t%2===0){
+ for(let j=1;j<profile.length-1;j++)quad(p(...profile[0],i),p(...profile[j],i),p(...profile[j+1],i),p(...profile[0],i),0x373638);
+ box(road(i)+5.535,.66,-i-.02,.046,.078,.18,0xffd883)
+ }
+ if(t%10===4){
+ box(road(i)+5.72,.87,-i,.16,.2,.16,0x1f2028);
+ box(road(i)+5.72,1.055,-i,.18,.18,.18,0xffb512)
+ }
+ return true
+}
 function slip85(z){
  const a=z>=1268&&z<1466?1268:z>=3504&&z<3820?3504:0;
  if(!a)return;
@@ -1636,6 +1666,20 @@ function slip85(z){
  return [road(t)+5.48+v*(u+.55)+blend*(a===1268?15:9),.012+blend*(6.9+b%3*.45+.52)+h,-t]
  }
  function band(u,v,h,H,col){quad(p(z,u,h),p(z,v,H),p(z+1,v,H),p(z+1,u,h),col)}
+ if(z-a<52){
+ function base(t){return [road(t)+5.39,0,-t]}
+ quad(base(z),p(z,0,0),p(z+1,0,0),base(z+1),0x454451)
+ }
+ if(z-a===42){
+ const [x,y]=p(z,2.5,0);
+ for(const d of [-1,1]){
+ box(x+d*1.52,y+.8,-z,.09,1.6,.1,0x515158);
+ box(x+d*1.52,y+.08,-z,.36,.15,.86,0x26232a);
+ box(x+d*1.52,y+1.64,-z,.17,.22,.16,0xffba24)
+ }
+ const board=add(new T.PlaneGeometry(4.05,2.025),{map:shut88,alphaTest:.5});
+ board.position.set(x,height78(z)+y+1.63,-z+.09);
+ }
  band(0,5,0,0,0x444653);
  band(.36,.47,.012,.012,0xf3f0e2);band(4.54,4.65,.012,.012,0xf3f0e2);
  for(let d of [0,5]){
@@ -1841,6 +1885,7 @@ for(let start=-100;start<4700;start+=100){
  for(let i=9*Math.ceil(start/9);i<Math.min(end,4140);i+=9)ribbon(i,i+3.45,d*1.65,d*1.65+.121,.016,0xe3e6e9);
  for(let i=start;i<end;i++){
   if(i>=4140&&i<4350&&d<0)continue;
+  if(d>0&&closure88(i))continue;
   const shift=k=>d*(5.39-width84(k));
   function wall(x,y,X,Y,col){quad([road(i)-shift(i)+x*d,y,-i],[road(i)-shift(i)+X*d,Y,-i],[road(i+1)-shift(i+1)+X*d,Y,-i-1],[road(i+1)-shift(i+1)+x*d,y,-i-1],col)}
   wall(5.36,0,5.42,.29,0x434551);wall(5.42,.29,5.63,.69,0x777984);wall(5.63,.69,5.64,1.03,0x83818a);wall(5.64,1.03,6.1,1.03,0xb4a6a0);
@@ -1883,7 +1928,7 @@ flush();
  for(let [entry,exit] of turns83){
  for(const n of [100,50]){
  const z=station78(distance(entry)-n);
- if(z>=start&&z<end)guide83(z,n,1)
+ if(z>=start&&z<end)guide83(z,n,entry===1350?-1:1)
  }
  for(let z=entry;z<exit;z+=3)if(z>=start&&z<end){
  const d=Math.sign(slope(z+5)-slope(z-5))||1;
